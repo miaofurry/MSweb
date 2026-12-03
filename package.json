@@ -47,11 +47,11 @@
   "author": "MSweb contributors",
   "repository": {
     "type": "git",
-    "url": "https://github.com/miaofurry/MSweb.git"
+    "url": "https://github.com/miaofurry/MSweb-Lite.git"
   },
   "bugs": {
-    "url": "https://github.com/miaofurry/MSweb/issues"
+    "url": "https://github.com/miaofurry/MSweb-Lite/issues"
   },
-  "homepage": "https://github.com/miaofurry/MSweb#readme"
+  "homepage": "https://github.com/miaofurry/MSweb-Lite#readme"
 }
 
