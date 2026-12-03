@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>MSweb</title>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs id="icon-defs"></defs>
+  </svg>
+
+  <!-- Boot splash -->
+  <div id="boot" class="boot">
+    <div class="boot-logo">
+      <svg viewBox="0 0 64 64" width="56" height="56"><use href="#i-logo"></use></svg>
+    </div>
+    <div class="boot-name">MSweb</div>
+    <div class="boot-bar"><span></span></div>
+    <div class="boot-hint" data-i18n="boot.loading">正在启动面板…</div>
+  </div>
+
+  <!-- Login view -->
+  <div id="login-view" class="login-wrap hidden">
+    <div class="login-art">
+      <div class="login-art-inner">
+        <svg viewBox="0 0 64 64" width="46" height="46"><use href="#i-logo"></use></svg>
+        <h1>MSweb</h1>
+        <p data-i18n="login.tagline">便携式 Windows 网站托管面板</p>
+        <ul class="login-points">
+          <li><svg viewBox="0 0 24 24" class="ic"><use href="#i-check"></use></svg><span data-i18n="login.point1">Nginx · MySQL · Redis 一键启动</span></li>
+          <li><svg viewBox="0 0 24 24" class="ic"><use href="#i-check"></use></svg><span data-i18n="login.point2">AI 助手帮你把整站写出来</span></li>
+          <li><svg viewBox="0 0 24 24" class="ic"><use href="#i-check"></use></svg><span data-i18n="login.point3">全部密钥加密存储，本地运行</span></li>
+        </ul>
+        <div class="login-lang">
+          <button class="lang-btn" data-lang="zh">中文</button>
+          <button class="lang-btn" data-lang="en">English</button>
+        </div>
+      </div>
+    </div>
+    <div class="login-panel">
+      <form id="login-form" class="login-form" autocomplete="off">
+        <h2 id="login-title" data-i18n="login.title">登录面板</h2>
+        <p id="login-sub" class="muted" data-i18n="login.subtitle">请输入账密继续。首次登录需要修改初始账密。</p>
+        <label class="field">
+          <span data-i18n="login.username">用户名</span>
+          <input id="login-user" name="username" autocomplete="username" required>
+        </label>
+        <label class="field">
+          <span data-i18n="login.password">密码</span>
+          <input id="login-pass" name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <div id="login-error" class="form-error hidden"></div>
+        <button id="login-submit" class="btn btn-primary btn-block" type="submit" data-i18n="login.submit">登 录</button>
+        <div class="login-foot muted" data-i18n="login.foot">面板仅绑定本机地址，凭据加密存储。</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Forced credential change -->
+  <div id="force-view" class="login-wrap hidden">
+    <div class="force-card">
+      <div class="force-head">
+        <svg viewBox="0 0 24 24" class="ic-lg"><use href="#i-shield"></use></svg>
+        <div>
+          <h2 data-i18n="force.title">请先修改初始账密</h2>
+          <p class="muted" data-i18n="force.subtitle">初始账号只显示一次，请立即设置你自己的用户名与强密码。</p>
+        </div>
+      </div>
+      <form id="force-form" class="force-form">
+        <label class="field"><span data-i18n="force.current">当前密码</span><input id="force-current" type="password" required></label>
+        <label class="field"><span data-i18n="force.username">新用户名</span><input id="force-username" required></label>
+        <label class="field"><span data-i18n="force.password">新密码</span><input id="force-password" type="password" required></label>
+        <label class="field"><span data-i18n="force.confirm">确认新密码</span><input id="force-confirm" type="password" required></label>
+        <div id="force-error" class="form-error hidden"></div>
+        <div id="force-strength" class="pw-strength"></div>
+        <button class="btn btn-primary btn-block" type="submit" data-i18n="force.submit">保存并进入</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main app -->
+  <div id="app" class="app hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <svg viewBox="0 0 64 64" width="28" height="28"><use href="#i-logo"></use></svg>
+        <span class="brand-name">MSweb</span>
+        <span id="brand-ver" class="brand-ver"></span>
+      </div>
+      <nav id="nav" class="nav"></nav>
+      <div class="sidebar-foot">
+        <button id="palette-btn" class="side-action">
+          <svg viewBox="0 0 24 24" class="ic"><use href="#i-search"></use></svg>
+          <span data-i18n="nav.command">命令面板</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button id="sidebar-toggle" class="icon-btn mobile-only" aria-label="menu">
+          <svg viewBox="0 0 24 24" class="ic"><use href="#i-menu"></use></svg>
+        </button>
+        <div id="crumbs" class="crumbs"></div>
+        <div class="topbar-right">
+          <div id="global-status" class="global-status"></div>
+          <button id="lang-toggle" class="icon-btn" title="Language">EN</button>
+          <button id="theme-toggle" class="icon-btn" title="Theme">
+            <svg viewBox="0 0 24 24" class="ic"><use href="#i-moon"></use></svg>
+          </button>
+          <div class="usermenu">
+            <button id="user-btn" class="user-btn">
+              <span id="user-avatar" class="avatar">M</span>
+              <span id="user-name" class="user-name"></span>
+              <svg viewBox="0 0 24 24" class="ic sm"><use href="#i-chevron"></use></svg>
+            </button>
+            <div id="user-menu" class="menu hidden">
+              <button data-act="account"><svg viewBox="0 0 24 24" class="ic"><use href="#i-user"></use></svg><span data-i18n="nav.account">账号</span></button>
+              <button data-act="settings"><svg viewBox="0 0 24 24" class="ic"><use href="#i-cog"></use></svg><span data-i18n="nav.settings">设置</span></button>
+              <button data-act="logout" class="danger"><svg viewBox="0 0 24 24" class="ic"><use href="#i-logout"></use></svg><span data-i18n="nav.logout">退出登录</span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div id="page" class="page"></div>
+    </main>
+  </div>
+
+  <!-- Command palette -->
+  <div id="palette" class="palette hidden">
+    <div class="palette-box">
+      <div class="palette-input">
+        <svg viewBox="0 0 24 24" class="ic"><use href="#i-search"></use></svg>
+        <input id="palette-search" placeholder="搜索页面或操作…">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="palette-list" class="palette-list"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+  <div id="modal-root"></div>
+
+  <script type="module" src="/assets/js/app.js"></script>
+</body>
+</html>

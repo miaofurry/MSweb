@@ -1,0 +1,57 @@
+{
+  "name": "msweb-lite",
+  "version": "1.0.1",
+  "description": "MSweb-Lite — a portable Windows web panel (Nginx · MySQL · Redis · PHP · FRP · Cloudflare Tunnel) that downloads its components on demand. Zero npm dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "bin": {
+    "msweb-lite": "app/main.mjs"
+  },
+  "scripts": {
+    "start": "node app/main.mjs --console",
+    "dev": "node app/main.mjs --console --no-services --no-browser --port 8080",
+    "test": "node tests/smoke_test.mjs",
+    "fetch:components": "node build/fetch_components.mjs",
+    "package": "node build/package.mjs",
+    "icon": "node build/make_icon.mjs",
+    "exe": "powershell -NoProfile -ExecutionPolicy Bypass -File build/build_exe.ps1 -Force"
+  },
+  "keywords": [
+    "web-server",
+    "nginx",
+    "mysql",
+    "redis",
+    "php",
+    "windows",
+    "portable",
+    "localhost",
+    "control-panel",
+    "lite"
+  ],
+  "files": [
+    "app/",
+    "web/",
+    "components/README.md",
+    "docs/",
+    "build/",
+    "start.bat",
+    "MSweb.vbs",
+    "MSweb.exe",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "author": "MSweb contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/miaofurry/MSweb-Lite.git"
+  },
+  "bugs": {
+    "url": "https://github.com/miaofurry/MSweb-Lite/issues"
+  },
+  "homepage": "https://github.com/miaofurry/MSweb-Lite#readme"
+}
+

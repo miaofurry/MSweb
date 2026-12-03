@@ -1,0 +1,28 @@
+# runtime data — never commit
+data/
+runtime/
+
+# downloaded third-party binaries
+components/nginx/
+components/mysql/
+components/redis/
+components/php/
+components/frp/
+components/cloudflared/
+components/manifest.json
+
+# build output
+build/dist/
+build/.cache/
+build/.stage/
+build/.iexpress/
+build/msweb.ico
+web/assets/img/logo*.png
+
+# os / editor
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+*.log
+npm-debug.log*

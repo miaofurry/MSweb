@@ -1,0 +1,157 @@
+# 更新日志 / Changelog
+
+所有重要变更都记在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
+版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [1.0.1-lite] — 2026-12-03
+
+组件下载全部改为自建镜像，安装包依旧零第三方二进制。
+
+### 变更
+- 6 个组件的下载地址全部指向自建镜像 `https://dawn.mscraft.top`（NAS + Cloudflare Tunnel 发布），
+  同一局域网内优先走 `http://192.168.1.59:13141`，公网地址作为兜底
+- 每个组件新增 **SHA-256 校验**：下载后先核对哈希，不一致立即删除缓存并换下一个地址
+- MySQL 在镜像上拆成 3 个 90 MB 分片（避开 CDN 单次响应体积上限），装的时候自动拼接再校验整体哈希
+
+### 修复
+- 镜像地址不可用时不再留下半截缓存文件
+
+## [1.0.0-lite] — 2026-12-03
+
+Lite 版：压缩包里**不带任何第三方二进制**，组件改由面板在线下载安装。
+
+### 新增
+- 组件在线安装：`app/components.mjs` 组件目录（nginx / mysql / redis / php / frpc / cloudflared），
+  多下载源自动回退、下载进度与速度、取消、磁盘空间预检、解压到临时目录通过校验后再替换，
+  失败不留半装状态；装完重建 `data/integrity.json` 基线
+- `/api/components` 系列接口：列表、单装、取消、卸载、一键安装推荐组件
+- 设置页新增「组件下载」标签：状态、版本、下载大小、占用、进度条、重装 / 卸载
+- 仪表盘缺组件横幅 + 一键安装入口，下载中显示实时进度
+- 原生 `MSweb.exe` 托盘启动器（`build/launcher.cs`，csc 编译，无需 ps2exe）：
+  自动找 Node（`runtime\node.exe` → PATH → Program Files），找不到时提示下载便携版
+  Node v22（npmmirror 优先、nodejs.org 兜底），托盘菜单含打开面板 / 停止 / 组件目录 / 日志 / 退出
+- `build/package.mjs` 默认零组件打包，产物 `MSweb-Lite-1.0.0-win64.zip`；`--with-components` 可退回整包
+
+### 修复
+- 站点「复制」不复制文件：Windows 上 `fs.cpSync(src, 已存在目录)` 会抛
+  `EIO: Access is denied`，而旧代码先用 `ensureSiteDir()` 建好目标目录，导致复制永远失败、
+  只剩空站点。现在先删目标再复制，失败回退到逐文件递归复制
+- 控制台 `ver` / `vol` / `chcp` 被白名单拒绝：它们是 cmd 内建命令，没有独立 exe，
+  `execFile('ver')` 必然 ENOENT。白名单认识内建命令并用 `cmd /c` 执行
+- 品牌/版本统一为 MSweb-Lite 1.0.0（`lite-2026.12`），打包与脚本标题同步
+
+### 自检
+- `tests/smoke_test.mjs` 增加到 **114 项**，新增组件目录与接口断言；全绿
+
+---
+
+## [1.0.0] — 2026-02-14
+
+首个公开版本。目标：做一个**真的能跑**的绿色面板，而不是又一个 UI 演示。
+
+### 修复
+- `start.bat` / `stop.bat` 改为 **CRLF + 纯 ASCII**，并去掉会被 cmd.exe 误解析的括号块
+  （此前在 Windows 上双击会报「'----' 不是内部或外部命令」）
+- 打包脚本强制把 `.bat` `.cmd` `.vbs` `.ps1` 规范成 CRLF 并去掉 BOM
+- `nginx.conf` 只在真的放了 Nginx 时才生成，不再凭空创建空组件目录
+- 站点 `duplicate` 改为真正复制站点（含文件、证书、新端口），不再只是返回建议
+- zip 打包修正顶层目录前缀（此前生成 `MSweb-Pro-1.0.0-win64app/...` 这类错误路径）
+- multipart 上传修复写入竞态（小文件字段偶发 `ENOENT`）
+- IPv6 地址在证书 SAN 中按 `iPAddress` 编码（此前误写成 `DNS:::1`）
+
+### 新增
+
+**运行时**
+- 零 npm 依赖的后端（`node:http` + 内置模块），解压即用
+- 自研路由器：方法 + 路径模式（`:param`）、中间件、统一 `{ok,data}` / `{ok,code,params}` 契约
+- 流式 multipart 上传（2 GiB 上限，边读边落盘，不占内存）
+- Server-Sent Events 实时日志
+- 进程守护：启动顺序、崩溃退避（120 s / 5 次）、孤儿清理、pid 文件
+
+**账号与安全**
+- 首次运行生成固定账号 `MSweb` + 随机 8 位密码，**只打印一次**
+- 首次登录强制同时修改用户名与密码（未改前所有业务 API 返回 428）
+- scrypt 口令哈希（N=16384, r=8, p=1）+ `timingSafeEqual`
+- AES-256-GCM 加密存放 MySQL root / Redis / FRP token / AI key
+- 会话 Cookie `HttpOnly` + `SameSite=Strict`，全站 CSRF token 校验
+- 登录失败 5 次锁定 15 分钟，通用请求限速
+- 组件 SHA-256 完整性基线，被替换的二进制直接拒绝启动
+- 全量审计日志（`data/audit.jsonl`），日志自动脱敏
+
+**站点**
+- 图形化建站：端口、域名、根目录、首页、PHP、SPA 回退、HTTP Basic 认证
+- 自动生成 Nginx 配置，`nginx -t` 通过才 reload，失败回滚
+- 纯 JS 本地 CA：为站点签发受信任证书（含 `localhost` / `127.0.0.1` / `::1` / 自定义域名）
+- 一键把 CA 装进「当前用户」证书库（无需管理员）
+- 上传自有证书时校验私钥与证书是否配对
+- 站点健康检查、hosts 写入、防火墙放行、整站复制、整站备份
+
+**文件管理**
+- 浏览 / 上传 / 下载 / 新建 / 重命名 / 复制 / 移动 / 删除
+- 在线编辑（Ctrl+S），文本白名单 + 4 MiB 上限，二进制拒绝
+- 删除进回收站，可还原、可清空
+- zip 打包 / 解包（纯 JS，支持 zip-slip 防护）
+- 全文搜索、路径围栏（path jail）覆盖所有入口
+
+**数据库**
+- MySQL：库/表/结构、SQL 控制台（危险语句拦截）、用户与授权、进程、变量、导出/导入/备份/恢复
+- Redis：SCAN 键浏览、类型化编辑、TTL、慢日志、命令控制台（动词白名单）
+- 不需要 phpMyAdmin
+
+**内网穿透**
+- SakuraFrp / MeFrp / 自定义 FRPS：token 拉取隧道、可视化开关、配置校验、连通性预检、导入导出
+- Cloudflare Tunnel：快速隧道（临时域名）与命名隧道（token），实时显示公网地址
+
+**AI 建站助手**
+- OpenAI Chat Completions 兼容（DeepSeek / OpenAI / Moonshot / Ollama）
+- 12 个提示词模板
+- 10 个工具，全部限制在站点目录内
+- 写操作前展示 diff 供批准，权限可临时放开（60 分钟自动收回）
+- 每轮对话自动快照，支持整轮回滚
+- 工具调用写审计日志
+
+**运维**
+- 服务看板（CPU / 内存 / 磁盘 / 端口 / 运行时长），10 秒自动刷新
+- 日志中心：按通道筛选、导出、审计日志
+- 定时备份：5 字段 cron、保留份数与天数、整站恢复与内容查看
+- 访问统计：请求量、流量、独立 IP、状态码、Top URL/IP、按小时/按天
+- 命令控制台：白名单程序 + `msweb <组件> <动作>` 预设，不提供任意 shell
+- 配置导出/导入、两种重置（保留站点 / 恢复出厂）、GitHub 更新检查
+- 中英双语、深/浅色主题、`Ctrl+K` 命令面板、完全离线可用
+
+**工程**
+- 106 项端到端自检（`node tests/smoke_test.mjs`），约 6 秒跑完
+- 纯 JS 生成图标（`build/make_icon.mjs`，PNG 编码器 + ICO 封装）
+- 组件下载脚本（`build/fetch_components.mjs`，支持 `--only` / `--force` / `--list`）
+- 打包脚本（`build/package.mjs`）：暂存目录、重建完整性基线、zip、SHA-256
+- 托盘启动器（`build/tray.ps1`）与可选 exe 编译（`build/build_exe.ps1`）
+- `start.bat`（看日志）、`MSweb.vbs`（静默）、`stop.bat`（停止）
+
+### 已知限制
+- 只提供 Windows 组件包；面板本身跨平台
+- 面板不带 TLS，跨机访问需自备反代
+- 托盘 exe 未签名，部分杀毒软件可能提示
+- 所有账号均为管理员，不面向多租户
+
+---
+
+## 版本规划
+
+### [1.1.0] — 计划中
+- 站点级 PHP 版本切换（同一面板跑 7.4 / 8.1 / 8.3）
+- 定时任务管理（面板里直接编辑 crontab）
+- 备份增量上传到 S3 / WebDAV
+- 站点访问日志的 IP 归属地（可选，离线库）
+
+### [1.2.0] — 计划中
+- 多用户与只读角色
+- 面板自身的 HTTPS（自动用本地 CA 签发）
+- AI 支持流式输出与多模态（截图 → 页面）
+
+---
+
+## 说明
+
+- `1.0.0` 之前没有对外发布过版本。
+- 破坏性变更一律在大版本号里说明迁移方式。
+- 每个 Release 都附带 `*.zip.sha256`，请校验后使用。
