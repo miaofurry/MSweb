@@ -1,36 +1,24 @@
-# MSweb-Lite
+# MSweb
 
-**绿色便携的 Windows 建站面板，程序本体全部在线下载** · *Portable Windows web panel — components downloaded on demand*
+**一个仓库，三种形态的 Windows 建站面板** · *One repo, three editions*
 
-Nginx · MySQL · Redis · PHP · frpc · cloudflared —— 压缩包只有面板本身（约 1 MB），
-打开面板点一下，就从各家官方地址下载并自动解压到位。不写注册表、不装系统服务、
-不用 Docker，整个文件夹就是你的服务器。MIT 许可。
+Nginx · MySQL · Redis · PHP · frpc · cloudflared —— 不写注册表、不装系统服务、不用 Docker，
+整个文件夹就是你的服务器。MIT 许可。
 
-> 双击 `MSweb.exe`：托盘启动，浏览器自动打开面板（缺 Node 会提示自动下载便携版）。
-> 双击 `start.bat`：带控制台启动，实时看日志。
-> 首次运行只显示一次账号和随机 8 位密码，登录后强制改账密。
+| | **Lite** | **标准版** | **桌面版** |
+|---|---|---|---|
+| 压缩包 | `MSweb-Lite-<版本>-win64.zip`（约 1 MB） | `MSweb-<版本>-win64.zip`（约 235 MB） | `MSweb-Desktop-<版本>-win64.zip`（约 235 MB） |
+| 组件 | 面板内一键下载 | **全部内置**，开箱即用 | **全部内置** |
+| 入口 | 双击 `MSweb.exe`，浏览器开面板 | 解压后 `MSweb.exe` / `start.bat` | 双击 `Setup.exe` 安装，桌面快捷方式 |
+| 登录 | 首次显示账号 + 随机密码，强制改密 | 同左 | **本机免登录**，直接进面板 |
+| 外壳 | 浏览器 | 浏览器 | WebView2 原生窗口 + 托盘 |
+| 监听 | 可开局域网 | 可开局域网 | 固定 `127.0.0.1` |
 
----
+三个包共用同一份 `app/`、`web/` 代码和同一个版本号，发布时一起出、版本永远对齐。
 
-## 和 Pro / XAMPP 的区别
-
-| | MSweb-Lite | MSweb-Pro / XAMPP |
-|---|---|---|
-| 压缩包体积 | **约 1 MB**（不含任何第三方二进制） | 200 MB+ |
-| 组件 | **面板内一键下载**，装完即用 | 预先塞进包里 |
-| 下载源 | 自建镜像 `dawn.mscraft.top`（同一局域网优先走 `192.168.1.59:13141`） | 随包分发 |
-| 安装 | 解压即用，零注册表、零系统服务 | 安装器 / 系统服务 |
-| 运行依赖 | 有 `MSweb.exe` 时可自动获取便携 Node，也可用系统 Node ≥18 | 需自行装 Node |
-| 界面 | 现代深色/浅色面板，中英双语，离线可用 | 老式控制台 |
-
-## 桌面版（免登录 · 内置组件）
-
-- 发布包 `MSweb-Desktop-<版本>-win64.zip`，双击 `Setup.exe` 默认装到 `C:\MSweb-Lite`
-- 原生窗口（WebView2）+ 托盘图标，界面和网页版是同一套前端，本机访问**不需要账号密码**
-- 包内自带 Nginx / MySQL / Redis / PHP / frpc / cloudflared 与便携版 Node 22，首次启动不联网
-- 只监听 `127.0.0.1`；关闭窗口最小化到托盘，退出后删目录即卸载
-
-详见 [docs/DESKTOP.md](docs/DESKTOP.md)。
+- 组件下载源、校验规则见下文「组件与下载源」
+- 桌面版安装细节见 [docs/DESKTOP.md](docs/DESKTOP.md)
+- 版本变化见 [CHANGELOG.md](CHANGELOG.md)
 
 ## 组件与下载源
 
@@ -71,7 +59,7 @@ Nginx · MySQL · Redis · PHP · frpc · cloudflared —— 压缩包只有面�
 ## 目录结构
 
 ```
-MSweb-Lite/
+MSweb/
 ├── MSweb.exe              托盘启动器（原生 exe，自动找/装 Node）
 ├── start.bat              控制台启动（看实时日志）
 ├── MSweb.vbs              静默启动（无托盘）
@@ -105,7 +93,7 @@ MSweb-Lite/
 ```bash
 node app/main.mjs --console --no-services --no-browser --port 8080
 node tests/smoke_test.mjs        # 114 checks, boots a throw-away instance
-node build/package.mjs           # build/dist/MSweb-Lite-1.0.1-win64.zip
+node build/package.mjs           # build/dist/MSweb-1.0.1-win64.zip
 node build/fetch_components.mjs  # 可选：构建期预取组件（正常使用不需要）
 powershell -File build/build_exe.ps1 -Force   # 重新编译 MSweb.exe
 ```

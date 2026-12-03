@@ -3,6 +3,17 @@
 所有重要变更都记在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.2] — 2026-12-03
+
+三版合一：Lite / 标准版 / 桌面版同仓库、同版本号，发布时三个包一起出。
+
+### 变更
+- 仓库合并为 `miaofurry/MSweb`，删除历史版本与旧 tag，只保留一个 Release
+- 包名统一为 `MSweb-Lite-*` / `MSweb-*` / `MSweb-Desktop-*`，产品名统一为 MSweb
+- `build/package.mjs` 新增 `--edition=standard`，标准版 = 代码 + 6 个组件 + 便携 Node
+- 桌面版默认安装目录改为 `C:\MSweb`，窗口标题、开始菜单、快捷方式统一为「MSweb 桌面版」
+- 面板「关于」中的仓库地址、用户代理统一指向 MSweb
+
 ## [1.0.1-desktop] — 2026-12-03
 
 新增「纯桌面版」：WebView2 原生窗口，本机免登录，组件全部内置。

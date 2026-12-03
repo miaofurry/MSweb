@@ -13,17 +13,17 @@ namespace MSwebDesktop
 {
     static class Program
     {
-        public const string AppTitle = "MSweb-Lite 桌面版";
+        public const string AppTitle = "MSweb 桌面版";
         static Mutex mutex;
 
         [STAThread]
         static void Main()
         {
             bool created;
-            mutex = new Mutex(true, "MSweb-Lite-Desktop", out created);
+            mutex = new Mutex(true, "MSweb-Desktop", out created);
             if (!created)
             {
-                MessageBox.Show("MSweb-Lite 桌面版已经在运行了。", AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("MSweb 桌面版已经在运行了。", AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             Application.EnableVisualStyles();

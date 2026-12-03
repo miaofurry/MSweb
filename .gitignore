@@ -26,3 +26,8 @@ Thumbs.db
 .vscode/
 *.log
 npm-debug.log*
+
+# downloaded node zip / scratch
+build/_node.zip
+build/_node/
+build/*.zip

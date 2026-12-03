@@ -34,7 +34,7 @@ $out = Join-Path $Root 'MSweb.exe'
 if (-not $IconPath) { $IconPath = Join-Path $Root 'build\msweb.ico' }
 
 Write-Host ''
-Write-Host '  MSweb-Lite - build MSweb.exe' -ForegroundColor Yellow
+Write-Host '  MSweb - build MSweb.exe' -ForegroundColor Yellow
 Write-Host "  root: $Root"
 Write-Host ''
 
@@ -93,11 +93,11 @@ if ($ps2exe -and (Test-Path $tray)) {
         InputFile    = $tray
         OutputFile   = $out
         NoConsole    = $true
-        Title        = 'MSweb-Lite'
+        Title        = 'MSweb'
         Description  = 'Portable Windows web stack manager (components on demand)'
-        Product      = 'MSweb-Lite'
+        Product      = 'MSweb'
         Company      = 'MSweb'
-        Version      = '1.0.1.0'
+        Version      = '1.0.2.0'
         Copyright    = 'MIT licensed'
         RequireAdmin = $false
     }
@@ -142,7 +142,7 @@ $lines = @(
     'DisplayLicense=',
     'FinishMessage=',
     "TargetName=$out",
-    "FriendlyName=MSweb-Lite",
+    "FriendlyName=MSweb",
     'AppLaunched=launch.cmd',
     'PostInstallCmd=<None>',
     'AdminQuietInstCmd=',

@@ -1,4 +1,4 @@
-// MSweb-Lite native launcher (C# 5 / .NET Framework 4.x, compiled by csc.exe).
+// MSweb native launcher (C# 5 / .NET Framework 4.x, compiled by csc.exe).
 //
 // One MSweb.exe that:
 //   * finds a Node runtime (runtime\node.exe → PATH → Program Files), and if
@@ -26,7 +26,7 @@ namespace MSwebLite
 {
     static class Program
     {
-        public const string AppTitle = "MSweb-Lite";
+        public const string AppTitle = "MSweb";
         public const string NodeVersion = "v22.23.2";
         public static string Root;
         public static bool NoBrowser;
@@ -127,7 +127,7 @@ namespace MSwebLite
             string main = Path.Combine(Program.Root, "app", "main.mjs");
             if (!File.Exists(main))
             {
-                MessageBox.Show("找不到 app\\main.mjs。\n请把 MSweb.exe 放在 MSweb-Lite 目录根部。",
+                MessageBox.Show("找不到 app\\main.mjs。\n请把 MSweb.exe 放在 MSweb 目录根部。",
                     Program.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -456,7 +456,7 @@ namespace MSwebLite
             Controls.Add(cancel);
 
             client = new WebClient();
-            client.Headers.Add("User-Agent", "MSweb-Lite launcher");
+            client.Headers.Add("User-Agent", "MSweb launcher");
             client.DownloadProgressChanged += delegate(object s, DownloadProgressChangedEventArgs e)
             {
                 bar.Value = Math.Min(100, e.ProgressPercentage);

@@ -1,12 +1,12 @@
-name: release
+name: build
 
+# Releases are assembled locally (Standard and Desktop need ~760 MB of components).
+# CI only proves the tree builds: smoke tests + Lite package artifact.
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -29,23 +29,14 @@ jobs:
         run: powershell -NoProfile -ExecutionPolicy Bypass -File build/build_exe.ps1 -Root "$PWD" -Force
         shell: pwsh
 
-      - name: Package
+      - name: Package Lite
         run: node build/package.mjs
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MSweb-Lite-win64
+          name: MSweb-win64
           path: |
             build/dist/*.zip
             build/dist/*.sha256
           retention-days: 14
-
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            build/dist/*.zip
-            build/dist/*.sha256
-          generate_release_notes: true

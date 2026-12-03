@@ -1,14 +1,14 @@
 {
-  "name": "msweb-lite",
-  "version": "1.0.1",
-  "description": "MSweb-Lite — a portable Windows web panel (Nginx · MySQL · Redis · PHP · FRP · Cloudflare Tunnel) that downloads its components on demand. Zero npm dependencies.",
+  "name": "msweb",
+  "version": "1.0.2",
+  "description": "MSweb — portable Windows web panel, shipped as Lite / Standard / Desktop builds (Nginx · MySQL · Redis · PHP · frp · cloudflared)",
   "type": "module",
   "license": "MIT",
   "engines": {
     "node": ">=18.17"
   },
   "bin": {
-    "msweb-lite": "app/main.mjs"
+    "msweb": "app/main.mjs"
   },
   "scripts": {
     "start": "node app/main.mjs --console",
@@ -47,11 +47,10 @@
   "author": "MSweb contributors",
   "repository": {
     "type": "git",
-    "url": "https://github.com/miaofurry/MSweb-Lite.git"
+    "url": "git+https://github.com/miaofurry/MSweb.git"
   },
   "bugs": {
-    "url": "https://github.com/miaofurry/MSweb-Lite/issues"
+    "url": "https://github.com/miaofurry/MSweb/issues"
   },
-  "homepage": "https://github.com/miaofurry/MSweb-Lite#readme"
+  "homepage": "https://github.com/miaofurry/MSweb#readme"
 }
-

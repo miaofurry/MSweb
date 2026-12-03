@@ -5,7 +5,7 @@
 export const DICT = {
   zh: {
     'boot.loading': '正在启动面板…',
-    'app.name': 'MSweb-Lite',
+    'app.name': 'MSweb',
     'app.tagline': '组件按需在线下载的便携建站面板',
 
     'login.tagline': '组件按需在线下载的便携建站面板',
@@ -504,7 +504,7 @@ export const DICT = {
 
   en: {
     'boot.loading': 'Starting the panel…',
-    'app.name': 'MSweb-Lite',
+    'app.name': 'MSweb',
     'app.tagline': 'Portable web panel that downloads its components',
 
     'login.tagline': 'Portable web panel that downloads its components',

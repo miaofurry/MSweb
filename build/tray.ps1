@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    MSweb-Lite tray launcher.
+    MSweb tray launcher.
 
 .DESCRIPTION
     Starts the panel as a hidden child process, waits until it answers, opens
@@ -80,7 +80,7 @@ function Start-Panel {
     if (-not $node) {
         [System.Windows.Forms.MessageBox]::Show(
             "Node.js not found.`n`nInstall Node.js 18+ or drop a portable node.exe into the runtime folder.",
-            'MSweb-Lite', 'OK', 'Error') | Out-Null
+            'MSweb', 'OK', 'Error') | Out-Null
         return
     }
     $main = Join-Path $script:Root 'app\main.mjs'
@@ -123,9 +123,9 @@ function Stop-Panel {
 function Update-TrayText {
     if (-not $script:Tray) { return }
     if ($script:Child -and -not $script:Child.HasExited) {
-        $script:Tray.Text = "MSweb-Lite - running"
+        $script:Tray.Text = "MSweb - running"
     } else {
-        $script:Tray.Text = "MSweb-Lite - stopped"
+        $script:Tray.Text = "MSweb - stopped"
     }
 }
 
@@ -136,7 +136,7 @@ else { $icon = [System.Drawing.SystemIcons]::Application }
 
 $script:Tray = New-Object System.Windows.Forms.NotifyIcon
 $script:Tray.Icon = $icon
-$script:Tray.Text = 'MSweb-Lite'
+$script:Tray.Text = 'MSweb'
 $script:Tray.Visible = $true
 
 $menu = New-Object System.Windows.Forms.ContextMenuStrip

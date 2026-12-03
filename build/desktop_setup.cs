@@ -20,7 +20,7 @@ namespace MSwebSetup
         public SetupForm()
         {
             source = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "payload");
-            Text = "MSweb-Lite 桌面版 安装程序";
+            Text = "MSweb 安装程序";
             Width = 620; Height = 330;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterScreen;
@@ -29,7 +29,7 @@ namespace MSwebSetup
             Font = new Font("Microsoft YaHei UI", 9f);
 
             var title = new Label();
-            title.Text = "MSweb-Lite 桌面版";
+            title.Text = "MSweb 桌面版";
             title.Font = new Font("Microsoft YaHei UI", 16f, FontStyle.Bold);
             title.ForeColor = Color.FromArgb(210, 110, 30);
             title.SetBounds(24, 18, 400, 34);
@@ -47,7 +47,7 @@ namespace MSwebSetup
             Controls.Add(lbl);
 
             pathBox = new TextBox();
-            pathBox.Text = @"C:\MSweb-Lite";
+            pathBox.Text = @"C:\MSweb";
             pathBox.SetBounds(108, 93, 380, 26);
             Controls.Add(pathBox);
 
@@ -104,7 +104,7 @@ namespace MSwebSetup
             string target = pathBox.Text.Trim();
             if (target.Length < 4 || !Path.IsPathRooted(target))
             {
-                MessageBox.Show("请填写完整的安装路径（例如 C:\\MSweb-Lite）。", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("请填写完整的安装路径（例如 C:\\MSweb）。", Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (!Directory.Exists(source))
@@ -178,10 +178,10 @@ namespace MSwebSetup
             if (!File.Exists(exe)) return;
             string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
             string programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-            string menu = Path.Combine(programs, "MSweb-Lite");
+            string menu = Path.Combine(programs, "MSweb");
             Directory.CreateDirectory(menu);
-            MakeLink(exe, Path.Combine(desktop, "MSweb-Lite 桌面版.lnk"), target);
-            MakeLink(exe, Path.Combine(menu, "MSweb-Lite 桌面版.lnk"), target);
+            MakeLink(exe, Path.Combine(desktop, "MSweb 桌面版.lnk"), target);
+            MakeLink(exe, Path.Combine(menu, "MSweb 桌面版.lnk"), target);
         }
 
         public static void MakeLink(string exe, string link, string workdir)
@@ -209,7 +209,7 @@ namespace MSwebSetup
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            // Silent mode for scripted installs: Setup.exe /S /D=C:\MSweb-Lite
+            // Silent mode for scripted installs: Setup.exe /S /D=C:\MSweb
             bool silent = false;
             string target = null;
             foreach (string arg in args)
@@ -219,7 +219,7 @@ namespace MSwebSetup
             }
             if (silent)
             {
-                string dir = target ?? @"C:\MSweb-Lite";
+                string dir = target ?? @"C:\MSweb";
                 string src = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "payload");
                 SetupForm.CopyTree(src, dir);
                 SetupForm.CreateShortcuts(dir);

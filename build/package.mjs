@@ -2,14 +2,15 @@
 /**
  * Build a redistributable zip.
  *
- *   node build/package.mjs                 # Lite package (code only, no binaries)
- *   node build/package.mjs --with-components  # also bundle whatever is in components/
- *   node build/package.mjs --with-runtime  # also embed runtime/node.exe
+ *   node build/package.mjs                      # Lite (code only, no binaries)
+ *   node build/package.mjs --edition=standard --with-components --with-runtime
+ *                                              # Standard (everything bundled)
+ *   node build/package.mjs --with-components   # implicitly Standard
  *
  * Output:
- *   build/dist/MSweb-Lite-<version>-win64/        staged tree
- *   build/dist/MSweb-Lite-<version>-win64.zip     what you attach to a release
- *   build/dist/MSweb-Lite-<version>-win64.zip.sha256
+ *   build/dist/MSweb-<version>-win64.zip           Standard
+ *   build/dist/MSweb-Lite-<version>-win64.zip      Lite
+ *   build/dist/<name>.zip.sha256
  *
  * Lite ships zero binaries on purpose: the panel installs every component from
  * the vendor URL on demand (Settings → 组件下载). The staged tree still gets an
@@ -25,13 +26,14 @@ import { VERSION } from '../app/version.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const DIST = path.join(HERE, 'dist');
-const STAGE_NAME = `MSweb-Lite-${VERSION}-win64`;
-const STAGE = path.join(DIST, STAGE_NAME);
-
 const args = process.argv.slice(2);
 const flag = n => args.includes(`--${n}`);
 const withComponents = flag('with-components');
 const withRuntime = flag('with-runtime');
+const editionArg = (args.find(a => a.startsWith('--edition=')) || '').split('=')[1] || '';
+const EDITION = editionArg.trim() || (withComponents ? 'standard' : 'lite');
+const STAGE_NAME = EDITION === 'standard' ? `MSweb-${VERSION}-win64` : `MSweb-Lite-${VERSION}-win64`;
+const STAGE = path.join(DIST, STAGE_NAME);
 
 const C = process.stdout.isTTY
   ? { r: '\x1b[0m', b: '\x1b[1m', g: '\x1b[38;5;114m', y: '\x1b[38;5;221m', d: '\x1b[2m', o: '\x1b[38;5;209m' }

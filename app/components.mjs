@@ -1,5 +1,5 @@
 /**
- * Component downloader — the heart of MSweb-Lite.
+ * Component downloader — the heart of MSweb.
  *
  * Lite ships with *no* binaries (see components/README.md). The panel boots
  * fine without them and this module installs them on demand straight from the
@@ -273,7 +273,7 @@ async function download(url, dest, job, signal) {
   const res = await fetch(url, {
     redirect: 'follow',
     signal,
-    headers: { 'user-agent': `MSweb-Lite/${VERSION}` },
+    headers: { 'user-agent': `MSweb/${VERSION}` },
   });
   if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} ${res.statusText}`);
   const total = Number(res.headers.get('content-length') || 0);

@@ -37,7 +37,7 @@ start "" "MSwebDesktop.exe"
 $bat | Set-Content -Path (Join-Path $stage '启动桌面版.bat') -Encoding ascii -NoNewline
 
 $readme = @'
-MSweb-Lite 桌面版
+MSweb 桌面版
 =================
 
 这是一个「双击就用、不用登录」的桌面客户端：界面和网页版完全一致，
@@ -46,7 +46,7 @@ MSweb-Lite 桌面版
 安装
 ----
 1. 双击 Setup.exe
-2. 安装位置默认 C:\MSweb-Lite，可以改成别的盘
+2. 安装位置默认 C:\MSweb，可以改成别的盘
 3. 装完自动创建桌面和开始菜单快捷方式，并直接启动
 
 已内置

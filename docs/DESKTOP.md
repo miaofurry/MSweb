@@ -10,7 +10,7 @@
 | 登录 | **本机免登录**，直接进面板 | 首次登录 + 强制改账密 |
 | 监听地址 | 固定 `127.0.0.1`，只给本机用 | 可开放局域网 |
 | 组件 | 安装包里自带 6 个组件 + Node 22 | 面板里按需下载 |
-| 安装位置 | `Setup.exe` 默认 `C:\MSweb-Lite`，可改 | 解压即用 |
+| 安装位置 | `Setup.exe` 默认 `C:\MSweb`，可改 | 解压即用 |
 
 界面是同一套前端资源，只是桌面版把浏览器外层换成了原生窗口（WebView2），
 侧边栏、配色、组件管理页和网页版完全一致。
@@ -18,7 +18,7 @@
 ## 目录结构
 
 ```
-C:\MSweb-Lite\
+C:\MSweb\
 ├─ MSwebDesktop.exe          桌面主程序（窗口 + 托盘）
 ├─ WebView2Loader.dll        WebView2 加载器
 ├─ Microsoft.Web.WebView2.*  托管封装
@@ -30,10 +30,10 @@ C:\MSweb-Lite\
 
 ## 安装 / 卸载
 
-安装：解压发布包 → 双击 `Setup.exe` → 选路径（默认 `C:\MSweb-Lite`）→ 安装完成后自动启动，
+安装：解压发布包 → 双击 `Setup.exe` → 选路径（默认 `C:\MSweb`）→ 安装完成后自动启动，
 并在桌面和开始菜单创建快捷方式。
 
-静默安装：`Setup.exe /S /D=C:\MSweb-Lite`
+静默安装：`Setup.exe /S /D=C:\MSweb`
 
 卸载：退出程序（托盘 → 退出）后删除安装目录即可。不写注册表、不装系统服务，
 快捷方式在桌面和 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\MSweb-Lite`。
