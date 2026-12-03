@@ -8,7 +8,7 @@
 
 ```js
 export const APP_NAME = 'MSweb';
-export const VERSION = '1.0.2';
+export const VERSION = '1.0.3';
 export const BUILD = 'unified-2026.12';
 export const GITHUB_URL = 'https://github.com/miaofurry/MSweb';
 ```
@@ -27,7 +27,7 @@ export const GITHUB_URL = 'https://github.com/miaofurry/MSweb';
 node build\_stage_components.mjs
 ```
 
-从局域网镜像（`192.168.1.59:13141`，公网 `dawn.mscraft.top` 兜底）装 6 个组件到
+从局域网镜像（`192.168.1.59:13141`，公网 `dawn.jmjmc.icu` 兜底）装 6 个组件到
 `components\`，约 757 MB。
 
 便携 Node：
@@ -69,9 +69,9 @@ node build\package.mjs --edition=standard --with-components --with-runtime
 产物：
 
 ```
-build\dist\MSweb-Lite-1.0.2-win64.zip        约 1 MB
-build\dist\MSweb-1.0.2-win64.zip             约 235 MB
-build\dist\MSweb-Desktop-1.0.2-win64.zip     约 235 MB
+build\dist\MSweb-Lite-1.0.3-win64.zip        约 1 MB
+build\dist\MSweb-1.0.3-win64.zip             约 235 MB
+build\dist\MSweb-Desktop-1.0.3-win64.zip     约 235 MB
 （各带一个 .sha256）
 ```
 
@@ -79,20 +79,20 @@ build\dist\MSweb-Desktop-1.0.2-win64.zip     约 235 MB
 
 ```bat
 git add -A
-git commit -m "chore: release 1.0.2"
-git tag v1.0.2
+git commit -m "chore: release 1.0.3"
+git tag v1.0.3
 git push origin main
-git push origin v1.0.2
+git push origin v1.0.3
 ```
 
 在 `miaofurry/MSweb` 建 **一个** Release，附上三个 zip 和三个 `.sha256`：
 
 ```bat
-gh release create v1.0.2 ^
-  build\dist\MSweb-Lite-1.0.2-win64.zip build\dist\MSweb-Lite-1.0.2-win64.zip.sha256 ^
-  build\dist\MSweb-1.0.2-win64.zip build\dist\MSweb-1.0.2-win64.zip.sha256 ^
-  build\dist\MSweb-Desktop-1.0.2-win64.zip build\dist\MSweb-Desktop-1.0.2-win64.zip.sha256 ^
-  --title "MSweb 1.0.2" --notes-file CHANGELOG.md
+gh release create v1.0.3 ^
+  build\dist\MSweb-Lite-1.0.3-win64.zip build\dist\MSweb-Lite-1.0.3-win64.zip.sha256 ^
+  build\dist\MSweb-1.0.3-win64.zip build\dist\MSweb-1.0.3-win64.zip.sha256 ^
+  build\dist\MSweb-Desktop-1.0.3-win64.zip build\dist\MSweb-Desktop-1.0.3-win64.zip.sha256 ^
+  --title "MSweb 1.0.3" --notes-file CHANGELOG.md
 ```
 
 > 历史版本只保留最新的一个：发完新版本就把旧 Release 删掉，避免下载到过期包。

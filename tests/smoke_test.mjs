@@ -346,7 +346,8 @@ async function run() {
   r = await api('GET', '/api/components');
   check('catalogue lists six components', (r.components?.length || 0) === 6, String(r.components?.length));
   check('every entry has an https source', (r.components || []).every(c => (c.urls || []).some(u => u.startsWith('https://'))));
-  check('every entry is served by the self-hosted mirror', (r.components || []).every(c => (c.urls || []).some(u => u.startsWith('https://dawn.mscraft.top/'))));
+  check('every entry is served by the self-hosted mirror', (r.components || []).every(c => (c.urls || []).some(u => u.startsWith('https://dawn.jmjmc.icu/'))));
+  check('no stale mirror domain is left', !JSON.stringify(r.components || []).includes('mscraft.top'));
   check('LAN mirror is tried first', (r.components || []).every(c => (c.urls || [])[0]?.startsWith('http://192.168.1.59:13141/')));
   check('nothing is installed in a fresh tree', (r.components || []).every(c => c.installed === false));
   check('recommended set is advertised', (r.recommended?.length || 0) >= 4);

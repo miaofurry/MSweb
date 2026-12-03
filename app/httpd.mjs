@@ -39,6 +39,14 @@ const routes = [];
 // sign-in. A fixed pseudo session keeps every handler and the CSRF check happy.
 // Read at request time: main.mjs sets the flag after modules are imported.
 const isDesktop = () => process.env.MSWEB_DESKTOP === '1';
+// The .exe launcher sets this: whoever double-clicks the app gets the panel
+// without a password, but only from the same machine (requests from 127.0.0.1).
+// Starting from a terminal (start.bat / node app/main.mjs) keeps the password.
+const isLocalTrust = () => process.env.MSWEB_LOCAL_TRUST === '1';
+const isLoopback = ip => {
+  const s = String(ip || '').replace(/^::ffff:/, '');
+  return s === '::1' || s.startsWith('127.');
+};
 const DESKTOP_SESSION = Object.freeze({
   sid: 'desktop',
   userId: 'desktop-local',
@@ -46,6 +54,16 @@ const DESKTOP_SESSION = Object.freeze({
   role: 'admin',
   mustChange: false,
   csrf: 'desktop-local',
+  ip: '127.0.0.1',
+  createdAt: Date.now(),
+});
+const LOCAL_SESSION = Object.freeze({
+  sid: 'local-trust',
+  userId: 'local-trust',
+  username: 'local',
+  role: 'admin',
+  mustChange: false,
+  csrf: 'local-trust',
   ip: '127.0.0.1',
   createdAt: Date.now(),
 });
@@ -464,6 +482,7 @@ async function handleApi(req, res, url, started) {
 
     const ctx = await buildContext(req, res, params, url);
     if (isDesktop()) ctx.session = DESKTOP_SESSION;
+    else if (isLocalTrust() && isLoopback(ctx.ip)) ctx.session = LOCAL_SESSION;
 
     // Authentication & authorisation.
     if (route.opts.auth !== false) {

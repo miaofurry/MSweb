@@ -16,6 +16,17 @@ Nginx · MySQL · Redis · PHP · frpc · cloudflared —— 不写注册表、�
 
 三个包共用同一份 `app/`、`web/` 代码和同一个版本号，发布时一起出、版本永远对齐。
 
+## 启动方式与登录
+
+| 怎么启动 | 本机打开面板 | 局域网其它机器 |
+|---|---|---|
+| 双击 `MSweb.exe` | **免密码**，直接进 | 仍要账号密码 |
+| `start.bat` / `node app\main.mjs` | 要账号密码（首次在控制台打印） | 要账号密码 |
+| 桌面版 `Setup.exe` 装出来的窗口 | **免密码**，只监听 127.0.0.1 | 不对外 |
+
+免密只对 `127.0.0.1` 生效：`MSweb.exe` 会给子进程设置 `MSWEB_LOCAL_TRUST=1`，
+来自本机的请求直接拿管理员会话；换成命令行启动就没有这个变量，照旧走登录和强制改密。
+
 - 组件下载源、校验规则见下文「组件与下载源」
 - 桌面版安装细节见 [docs/DESKTOP.md](docs/DESKTOP.md)
 - 版本变化见 [CHANGELOG.md](CHANGELOG.md)
@@ -33,7 +44,7 @@ Nginx · MySQL · Redis · PHP · frpc · cloudflared —— 不写注册表、�
 | frpc | 0.61.0 | 自建镜像 | ≈ 12 MB |
 | cloudflared | 2026.11.2 | 自建镜像 | ≈ 53 MB |
 
-- 全部组件来自**自建镜像** `https://dawn.mscraft.top`（Cloudflare Tunnel 发布）。
+- 全部组件来自**自建镜像** `https://dawn.jmjmc.icu`（Cloudflare Tunnel 发布）。
   同一局域网内自动改走 `http://192.168.1.59:13141`，速度按内网算；公网地址在域名或隧道
   不可用时才作为兜底。
 - 每个组件都带 **SHA-256 校验**，下完先核对哈希，不一致就删缓存、换下一个地址。

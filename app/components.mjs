@@ -26,7 +26,7 @@ const MANIFEST = '.msweb-component.json';
  * Cloudflare Tunnel); the LAN URL is the fallback so installs keep working even
  * when the public hostname / DNS is unavailable.
  *
- *   MSWEB_MIRROR      override the public base (default https://dawn.mscraft.top)
+ *   MSWEB_MIRROR      override the public base (default https://dawn.jmjmc.icu)
  *   MSWEB_MIRROR_LAN  override the LAN base    (default http://192.168.1.59:13141)
  *
  * `sha256` (optional) is the hash of the archive itself; a mismatch aborts that
@@ -36,7 +36,7 @@ const MANIFEST = '.msweb-component.json';
  * while the public hostname goes out through the tunnel and is far slower.
  * Machines outside the LAN fail the private address instantly and fall through.
  */
-const MIRROR = (process.env.MSWEB_MIRROR || 'https://dawn.mscraft.top').replace(/\/$/, '');
+const MIRROR = (process.env.MSWEB_MIRROR || 'https://dawn.jmjmc.icu').replace(/\/$/, '');
 const MIRROR_LAN = (process.env.MSWEB_MIRROR_LAN || 'http://192.168.1.59:13141').replace(/\/$/, '');
 const mirrorUrls = file => [`${MIRROR_LAN}/${file}`, `${MIRROR}/${file}`];
 

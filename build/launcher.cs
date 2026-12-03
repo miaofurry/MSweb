@@ -138,6 +138,9 @@ namespace MSwebLite
             psi.CreateNoWindow = true;
             psi.RedirectStandardOutput = true;
             psi.RedirectStandardError = true;
+            // Double-clicked the exe: this machine opens the panel without a password.
+            // start.bat / node app\main.mjs do not set this, so the terminal keeps asking.
+            psi.EnvironmentVariables["MSWEB_LOCAL_TRUST"] = "1";
 
             try
             {

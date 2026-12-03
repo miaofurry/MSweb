@@ -96,6 +96,16 @@ GET('/api/auth/me', async ctx => {
       desktop: true,
     };
   }
+  // Started by MSweb.exe: this machine goes straight in, the LAN still needs a password.
+  if (process.env.MSWEB_LOCAL_TRUST === '1' && ctx.session?.sid === 'local-trust') {
+    return {
+      user: { id: 'local-trust', username: 'local', role: 'admin', mustChange: false, createdAt: null, lastLogin: null },
+      csrf: ctx.session.csrf,
+      mustChange: false,
+      desktop: true,
+      localTrust: true,
+    };
+  }
   const user = cfg.users().find(u => u.id === ctx.session.userId);
   if (!user) {
     sessions.destroy(ctx.session.sid);
