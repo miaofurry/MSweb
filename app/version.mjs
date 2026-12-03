@@ -1,5 +1,5 @@
 export const APP_NAME = 'MSweb';
-export const VERSION = '1.0.4';
+export const VERSION = '1.0.5';
 export const BUILD = 'unified-2026.12';
 export const GITHUB_URL = 'https://github.com/miaofurry/MSweb';
 export const LICENSE = 'MIT';

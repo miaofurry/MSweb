@@ -55,6 +55,15 @@ export async function render(root, ctx) {
       </div>` : '';
 
     body.innerHTML = `
+      ${overview.paths?.relocated ? `<div class="card card-pad" style="margin-bottom:16px;border-color:var(--warn,#e6a23c)">
+        <div class="row" style="gap:10px;align-items:flex-start">
+          <span class="badge warn">!</span>
+          <div>
+            <strong>${escapeHtml(overview.paths.note || t('dash.pathRelocated'))}</strong>
+            <p class="muted" style="margin:4px 0 0">${t('dash.pathRuntime')} <code>${escapeHtml(overview.paths.runtimeRoot || '')}</code></p>
+          </div>
+        </div>
+      </div>` : ''}
       ${banner}
       <div class="grid cols-4" style="margin-bottom:16px">
         ${statCard('dash.cpu', `${overview.cpu?.usage ?? 0}%`, 'cpu', `${overview.host?.cpus || 0} cores`)}

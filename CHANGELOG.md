@@ -3,6 +3,32 @@
 所有重要变更都记在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.5] — 2026-12-03
+
+修一个会让人以为「组件全坏了」的启动问题：安装路径里有中文（比如用户名是中文，
+解压到 `C:\Users\张三\Downloads\...`）时，nginx / mysqld / redis-server / frpc 全都启动失败。
+
+### 修复
+- **组件不能放在中文路径下**：这些都是 ANSI 程序，打不开非 ASCII 路径，报
+  `No mapping for the Unicode character exists in the target multi-byte code page`。
+  现在检测到安装路径含非 ASCII 字符时，组件与数据自动改放到 `C:\MSwebData`
+  （可用 `MSWEB_RUNTIME_ROOT` 指定别处），首次启动把旧的 `data/` 账号、站点、证书迁过去，
+  已下载的 `components/` 整个搬过去，不用重新下 200 MB
+- **MySQL 从未初始化过数据目录**：`mysqld` 直接报 `Failed to find valid data directory`
+  然后进入崩溃重启循环。现在启动前会先 `--initialize-insecure`，并清掉上次失败留下的
+  `auto.cnf` 之类的残渣
+- **端口被占用只说 `exited (code 1)`**：现在启动前先探测端口，直接告诉你
+  `port 80 already in use: nginx.exe (pid 7268)`
+- **frpc 无限崩溃重启**：服务器连不上或没配隧道时，不再 crash loop，只报告一次
+  「无法连接 FRP 服务器」/「未配置隧道」，等你去改配置
+- **完整性校验把自动生成的配置也算进去**：`nginx.conf` / `php.ini` 每次启动都会被重写，
+  以前会把正常启动判成「组件被篡改」并拒绝启动，现在只校验二进制
+
+### 新增
+- 仪表盘在路径被迁移时显示一条提示，写明运行时目录位置
+- `/api/system/overview` 增加 `paths.runtimeRoot` / `paths.relocated` / `paths.note`
+- 自测增加到 121 项
+
 ## [1.0.4] — 2026-12-03
 
 双击 exe 免密进入，命令行启动仍然要密码。

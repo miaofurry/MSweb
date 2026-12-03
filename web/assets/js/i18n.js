@@ -109,6 +109,8 @@ export const DICT = {
 
     'dash.title': '仪表盘',
     'dash.subtitle': '一眼看清整台机器的运行状态',
+    'dash.pathRelocated': '安装路径含中文，组件已迁移到 ASCII 目录',
+    'dash.pathRuntime': '运行时目录：',
     'dash.cpu': 'CPU 使用率',
     'dash.memory': '内存',
     'dash.disk': '磁盘',
@@ -608,6 +610,8 @@ export const DICT = {
 
     'dash.title': 'Dashboard',
     'dash.subtitle': 'The whole machine at a glance',
+    'dash.pathRelocated': 'Install path contains non-ASCII characters, components were moved to an ASCII folder',
+    'dash.pathRuntime': 'Runtime folder:',
     'dash.cpu': 'CPU usage',
     'dash.memory': 'Memory',
     'dash.disk': 'Disk',

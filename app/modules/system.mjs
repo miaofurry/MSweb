@@ -9,7 +9,7 @@ import { procs, START_ORDER } from '../procman.mjs';
 import { hostInfo, cpuUsage, memory, diskInfo, processStats } from '../sysinfo.mjs';
 import { describe as integrityDescribe, verify as verifyIntegrity } from '../integrity.mjs';
 import { describe as portDescribe, freePorts } from '../ports.mjs';
-import { DATA, COMPONENTS, ROOT } from '../paths.mjs';
+import { DATA, COMPONENTS, ROOT, RUNTIME_ROOT, RELOCATED, PATHS_INFO } from '../paths.mjs';
 import { VERSION, BUILD, APP_NAME, GITHUB_URL, LICENSE } from '../version.mjs';
 import { audit } from '../audit.mjs';
 import { logbus } from '../logbus.mjs';
@@ -52,7 +52,14 @@ GET('/api/system/overview', async () => {
       sessionHours: cfg.get('panel.sessionHours', 12),
       startedAt: global.__MSWEB_STARTED_AT || Date.now(),
     },
-    paths: { root: ROOT, data: DATA, components: COMPONENTS },
+    paths: {
+      root: ROOT,
+      data: DATA,
+      components: COMPONENTS,
+      runtimeRoot: RUNTIME_ROOT,
+      relocated: RELOCATED,
+      note: PATHS_INFO.reason,
+    },
     integrity: integrityDescribe(),
     counts: {
       sites: cfg.sites().length,

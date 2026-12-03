@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -391,6 +391,23 @@ async function run() {
   check('traffic stats answer', r.ok === true && typeof r.total === 'number');
   r = await api('GET', '/api/update/version');
   check('version endpoint', r.ok === true && Boolean(r.version));
+
+  section('Path safety');
+  r = await api('GET', '/api/system/overview');
+  check('overview reports the runtime folder', typeof r.paths?.runtimeRoot === 'string' && r.paths.runtimeRoot.length > 0, JSON.stringify(r.paths));
+  check('overview reports an ASCII relocation flag', typeof r.paths?.relocated === 'boolean');
+
+  // isAnsiSafe() must reject a CJK path and accept a plain one.
+  const probe = spawnSync(process.execPath, ['--input-type=module', '-e',
+    "import('./app/paths.mjs').then(m => console.log(JSON.stringify([m.isAnsiSafe('C:/MSweb'), m.isAnsiSafe('C:/用户/MSweb')])))"], {
+    cwd: ROOT,
+    env: { ...process.env, MSWEB_DATA: dataDir, MSWEB_COMPONENTS: path.join(tmp, 'components') },
+    encoding: 'utf8',
+  });
+  let probeResult = null;
+  try { probeResult = JSON.parse(probe.stdout.trim().split(/\r?\n/).pop()); } catch { probeResult = null; }
+  check('ASCII path accepted', probeResult?.[0] === true, probe.stdout || probe.stderr);
+  check('CJK path detected as unsafe', probeResult?.[1] === false);
 
   section('Cleanup');
   r = await api('DELETE', `/api/sites/${dupId}`, { confirm: true, removeFiles: true });

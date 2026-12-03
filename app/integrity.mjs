@@ -11,14 +11,21 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { COMPONENT_PATHS, INTEGRITY_FILE } from './paths.mjs';
 
+/**
+ * Binaries only. Config files (nginx.conf, php.ini) are rewritten by the panel
+ * at every start, so hashing them turned every normal boot into "assets were
+ * tampered with" — the check must cover what we ship, not what we generate.
+ */
 const TARGETS = {
-  nginx: ['nginx.exe', 'conf/nginx.conf', 'conf/mime.types'],
+  nginx: ['nginx.exe'],
   mysql: ['bin/mysqld.exe', 'bin/mysql.exe', 'bin/mysqldump.exe'],
   redis: ['redis-server.exe', 'redis-cli.exe'],
-  php: ['php-cgi.exe', 'php.ini'],
+  php: ['php-cgi.exe'],
   frp: ['frpc.exe'],
   cloudflared: ['cloudflared.exe'],
 };
+
+const KNOWN = new Set(Object.entries(TARGETS).flatMap(([c, files]) => files.map(f => `${c}/${f}`)));
 
 export function hashFile(file) {
   return new Promise((resolve, reject) => {
@@ -71,7 +78,7 @@ export async function verify() {
 
   const tampered = [];
   const missing = [];
-  const entries = Object.entries(manifest.files);
+  const entries = Object.entries(manifest.files).filter(([rel]) => KNOWN.has(rel));
   for (const [rel, meta] of entries) {
     const [component, ...rest] = rel.split('/');
     const full = path.join(COMPONENT_PATHS[component] || '', rest.join('/'));

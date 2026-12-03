@@ -22,6 +22,30 @@ const MAX_RESTARTS = 5;
 /* ------------------------------------------------------------------ helpers */
 
 const whichCache = new Map();
+
+/** "nginx.exe (pid 7268)" for a port we failed to bind, best effort. */
+async function describeListener(port) {
+  const pid = await new Promise(resolve => {
+    execFile('netstat', ['-ano', '-p', 'tcp'], { windowsHide: true }, (err, stdout) => {
+      if (err) return resolve(null);
+      for (const line of String(stdout).split(/\r?\n/)) {
+        if (!line.includes(`:${port} `) || !line.includes('LISTENING')) continue;
+        const tail = line.trim().split(/\s+/).pop();
+        if (/^\d+$/.test(tail)) return resolve(Number(tail));
+      }
+      resolve(null);
+    });
+  });
+  if (!pid) return '';
+  const name = await new Promise(resolve => {
+    execFile('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], { windowsHide: true }, (err, stdout) => {
+      const m = err ? null : String(stdout).match(/^"([^"]+)"/m);
+      resolve(m ? m[1] : null);
+    });
+  });
+  return `${name || 'unknown'} (pid ${pid})`;
+}
+
 function which(binary) {
   if (whichCache.has(binary)) return whichCache.get(binary);
   const dirs = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
@@ -85,6 +109,20 @@ function nginxSpec() {
       return ['-p', prefix, '-c', conf];
     },
     cwd: dir,
+    classifyExit: tail => {
+      const bind = tail.match(/bind\(\) to [^\s]+:(\d+) failed/i);
+      if (bind) {
+        return { fatal: true, code: 'nginx.port_busy', message: `端口 ${bind[1]} 已被其他程序占用` };
+      }
+      if (/could not open error log file|CreateFile\(\) .* failed \(1113/i.test(tail)) {
+        return {
+          fatal: true,
+          code: 'nginx.bad_path',
+          message: 'nginx 无法打开安装目录下的文件（路径含中文/特殊字符），请把程序放到纯英文路径',
+        };
+      }
+      return null;
+    },
     stop: async () => {
       const exe = resolveBinary(dir, IS_WIN ? ['nginx.exe'] : ['nginx']);
       if (!exe) return false;
@@ -110,6 +148,13 @@ function mysqlSpec() {
     channel: 'mysql',
     port: () => Number(cfg.get('mysql.port', 3306)),
     readyTimeoutMs: 60_000,
+    // A fresh data directory has to be created before mysqld can boot, otherwise
+    // it dies with "Failed to find valid data directory" and the user only sees
+    // a crash loop.
+    prepare: async () => {
+      const { prepareDatadir } = await import('./services/mysql_svc.mjs');
+      return prepareDatadir();
+    },
     exe: () => resolveBinary(dir, IS_WIN ? ['mysqld.exe'] : ['mysqld']),
     args: () => {
       const ini = path.join(CONF, 'my.ini');
@@ -182,6 +227,25 @@ function frpcSpec() {
     exe: () => resolveBinary(dir, IS_WIN ? ['frpc.exe'] : ['frpc']),
     args: () => ['-c', path.join(CONF, 'frpc.toml')],
     cwd: dir,
+    // Nothing to publish yet — say so once instead of spawning a client that
+    // exits immediately.
+    precondition: () => (cfg.get('frp.tunnels', []).length ? null : '未配置隧道，frpc 未启动'),
+    // frpc exits 1 both for "server unreachable" and "no tunnels yet". Neither is
+    // worth a crash loop — report it once and let the user fix the config.
+    classifyExit: (tail, code) => {
+      if (/no proxies|proxy .* not found|no tunnel/i.test(tail)) {
+        return { fatal: true, code: 'frp.no_tunnels', message: '未配置隧道，frpc 不启动' };
+      }
+      const m = tail.match(/(\d{1,3}(?:\.\d{1,3}){3}:\d+)[^\n]*refused/i);
+      if (/login to the server failed|connect to server error|connection refused|refused/i.test(tail)) {
+        return {
+          fatal: true,
+          code: 'frp.server_unreachable',
+          message: `无法连接 FRP 服务器${m ? ` ${m[1]}` : ''}，请检查服务端地址与密钥`,
+        };
+      }
+      return null;
+    },
   };
 }
 
@@ -308,6 +372,45 @@ class ProcMan extends EventEmitter {
     clearTimeout(rt.restartTimer);
     this.set(name, { state: 'starting', lastError: '', partial: '' }, 'start');
 
+    // Pre-flight: a busy port is the most common reason a component "crashes"
+    // straight after start. Say who holds it instead of "exited (code 1)".
+    const wantPort = spec.port ? Number(spec.port()) : null;
+    if (wantPort) {
+      const taken = await new Promise(resolve => {
+        const probe = net.createServer();
+        probe.once('error', err => resolve(err.code === 'EADDRINUSE' ? true : false));
+        probe.once('listening', () => { probe.close(); resolve(false); });
+        probe.listen({ port: wantPort, host: '0.0.0.0', exclusive: true });
+      });
+      if (taken) {
+        const who = await describeListener(wantPort);
+        const msg = `port ${wantPort} already in use${who ? `: ${who}` : ''}`;
+        this.set(name, { state: 'failed', lastError: msg, lastErrorCode: 'sys.port_busy' }, 'port-busy');
+        logbus.error(spec.channel, `${spec.label}: ${msg}`);
+        return this.status(name);
+      }
+    }
+
+    if (typeof spec.precondition === 'function') {
+      const why = spec.precondition();
+      if (why) {
+        this.set(name, { state: 'stopped', lastError: why, lastErrorCode: 'sys.not_configured' }, 'precondition');
+        if (!silent) logbus.info(spec.channel, why);
+        return this.status(name);
+      }
+    }
+
+    if (typeof spec.prepare === 'function') {
+      try {
+        await spec.prepare();
+      } catch (err) {
+        const msg = `preparation failed: ${err.message}`;
+        this.set(name, { state: 'failed', lastError: msg, lastErrorCode: 'sys.prepare_failed' }, 'prepare-failed');
+        logbus.error(spec.channel, `${spec.label}: ${msg}`);
+        return this.status(name);
+      }
+    }
+
     let args;
     try {
       args = spec.args();
@@ -344,6 +447,7 @@ class ProcMan extends EventEmitter {
       for (const line of lines) {
         if (line.trim()) logbus.log(spec.channel, 'info', line);
       }
+      rt.tail = (rt.tail || []).concat(lines).slice(-60);
     };
     child.stdout.on('data', onData('stdout'));
     child.stderr.on('data', onData('stderr'));
@@ -368,7 +472,15 @@ class ProcMan extends EventEmitter {
 
       // Unexpected exit.
       const crashCode = signal ? `signal ${signal}` : `code ${code}`;
-      this.set(name, { state: 'crashed', lastError: `exited (${crashCode})` }, 'crash');
+      const tail = (rt.tail || []).join('\n');
+      rt.tail = [];
+      const hint = spec.classifyExit ? spec.classifyExit(tail, code) : null;
+      if (hint && hint.fatal) {
+        this.set(name, { state: 'failed', lastError: hint.message, lastErrorCode: hint.code }, 'exit-fatal');
+        logbus.error(spec.channel, `${spec.label}: ${hint.message}`);
+        return; // do not restart-loop a configuration problem
+      }
+      this.set(name, { state: 'crashed', lastError: hint?.message || `exited (${crashCode})` }, 'crash');
       logbus.error(spec.channel, `${spec.label} exited unexpectedly (${crashCode}, uptime ${Math.round(uptime / 1000)}s)`);
 
       const now = Date.now();

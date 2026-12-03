@@ -229,8 +229,19 @@ export async function prepareDatadir() {
   const daemon = daemonBin();
   if (!daemon) return { ok: false, reason: 'mysqld missing' };
   fs.mkdirSync(DBFILES, { recursive: true });
-  const initialized = fs.existsSync(path.join(DBFILES, 'mysql')) && fs.readdirSync(DBFILES).length > 0;
-  if (initialized) return { ok: true, initialized: true };
+
+  const hasSystemSchema = fs.existsSync(path.join(DBFILES, 'mysql'))
+    && fs.existsSync(path.join(DBFILES, 'ibdata1'));
+  if (hasSystemSchema) return { ok: true, initialized: true };
+
+  // A half-finished earlier attempt (auto.cnf, empty binlog.index …) makes
+  // mysqld refuse to initialise: "--initialize specified but the data directory
+  // has files in it". Without the system schema there is nothing to keep.
+  const leftovers = fs.readdirSync(DBFILES);
+  for (const entry of leftovers) {
+    fs.rmSync(path.join(DBFILES, entry), { recursive: true, force: true });
+  }
+  if (leftovers.length) logbus.warn('mysql', `cleared ${leftovers.length} leftover item(s) from an unfinished data directory`);
 
   const before = Number(cfg.get('meta.resetCount', 0));
   logbus.info('mysql', 'initialising data directory (first run)');
@@ -241,7 +252,14 @@ export async function prepareDatadir() {
       `--datadir=${DBFILES}`,
       `--basedir=${COMPONENT_PATHS.mysql}`,
     ], { timeout: 180000, windowsHide: true }, err => (err ? reject(err) : resolve()));
-  }).catch(err => logbus.error('mysql', `initialise failed: ${err.message}`));
+  }).catch(err => {
+    logbus.error('mysql', `initialise failed: ${err.message}`);
+    throw Object.assign(new Error('MySQL 数据目录初始化失败，详见日志'), { code: 'db.init_failed' });
+  });
+
+  if (!fs.existsSync(path.join(DBFILES, 'mysql'))) {
+    throw Object.assign(new Error('MySQL 数据目录初始化后仍不完整'), { code: 'db.init_incomplete' });
+  }
   logbus.info('mysql', `data directory ready (resetCount=${before})`);
   return { ok: true, initialized: false };
 }

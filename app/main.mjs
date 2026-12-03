@@ -14,7 +14,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFile } from 'node:child_process';
 
-import { ensureDirs, LOGS, DATA, ROOT, COMPONENTS, RUN } from './paths.mjs';
+import { ensureDirs, migrateLegacyData, relocateComponents, BOOT_MIGRATION, LOGS, DATA, ROOT, COMPONENTS, RUN, RUNTIME_ROOT, RELOCATED } from './paths.mjs';
 import { cfg } from './store.mjs';
 import { logbus } from './logbus.mjs';
 import { procs } from './procman.mjs';
@@ -172,6 +172,14 @@ async function main(argv) {
   if (!ttyColors) Object.keys(C).forEach(k => { C[k] = ''; });
 
   ensureDirs();
+  const moved = BOOT_MIGRATION.moved;
+  const componentsRelocated = BOOT_MIGRATION.components;
+  if (RELOCATED) {
+    say(`${C.yellow}[提示] 安装路径含非 ASCII 字符，组件与数据改用 ${RUNTIME_ROOT}${C.reset}`);
+    logbus.warn('app', `runtime relocated to ${RUNTIME_ROOT} (install path is not ANSI-safe: ${ROOT})`);
+    if (moved.length) logbus.info('app', `migrated from the old data folder: ${moved.join(', ')}`);
+    if (componentsRelocated) logbus.info('app', `components moved to ${COMPONENTS}`);
+  }
   global.__MSWEB_STARTED_AT = Date.now();
   cfg.load();
   sessions.setTtlHours(cfg.get('panel.sessionHours', 12));
