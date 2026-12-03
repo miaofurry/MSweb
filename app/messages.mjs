@@ -24,6 +24,7 @@ const zh = {
 
   'auth.required': '请先登录',
   'auth.invalid': '用户名或密码错误',
+  'auth.desktop_local': '桌面版是本机免登录模式，无需修改账号密码',
   'auth.locked': '尝试次数过多，请 {minutes} 分钟后再试',
   'auth.admin_only': '仅管理员可执行',
   'auth.must_change': '首次登录必须先修改用户名和密码',
@@ -112,6 +113,7 @@ const en = {
 
   'auth.required': 'Please sign in first',
   'auth.invalid': 'Wrong username or password',
+  'auth.desktop_local': 'The desktop build signs in locally; accounts and passwords do not apply',
   'auth.locked': 'Too many attempts, try again in {minutes} minutes',
   'auth.admin_only': 'Administrators only',
   'auth.must_change': 'Change your username and password before continuing',

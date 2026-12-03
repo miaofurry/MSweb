@@ -88,6 +88,14 @@ POST('/api/auth/logout', async ctx => {
 }, { auth: false });
 
 GET('/api/auth/me', async ctx => {
+  if (process.env.MSWEB_DESKTOP === '1') {
+    return {
+      user: { id: 'desktop-local', username: 'local', role: 'admin', mustChange: false, createdAt: null, lastLogin: null },
+      csrf: ctx.session?.csrf || 'desktop-local',
+      mustChange: false,
+      desktop: true,
+    };
+  }
   const user = cfg.users().find(u => u.id === ctx.session.userId);
   if (!user) {
     sessions.destroy(ctx.session.sid);
@@ -101,6 +109,9 @@ GET('/api/auth/me', async ctx => {
  * and the password in a single step — you cannot skip one of them.
  */
 POST('/api/auth/change-credentials', async ctx => {
+  if (process.env.MSWEB_DESKTOP === '1') {
+    throw new ApiError(400, 'auth.desktop_local');
+  }
   const body = await ctx.json_body();
   const user = cfg.users().find(u => u.id === ctx.session.userId);
   if (!user) throw new ApiError(401, 'auth.required');
@@ -130,6 +141,9 @@ POST('/api/auth/change-credentials', async ctx => {
 }, { allowMustChange: true });
 
 POST('/api/auth/password', async ctx => {
+  if (process.env.MSWEB_DESKTOP === '1') {
+    throw new ApiError(400, 'auth.desktop_local');
+  }
   const body = await ctx.json_body();
   const user = cfg.users().find(u => u.id === ctx.session.userId);
   if (!user) throw new ApiError(401, 'auth.required');

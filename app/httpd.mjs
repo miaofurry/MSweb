@@ -34,6 +34,21 @@ export const denied = (code = 'error.forbidden') => new ApiError(403, code);
 export const notFound = (code = 'error.not_found') => new ApiError(404, code);
 
 const routes = [];
+
+// Desktop build: the window is already the user's own machine, so there is no
+// sign-in. A fixed pseudo session keeps every handler and the CSRF check happy.
+// Read at request time: main.mjs sets the flag after modules are imported.
+const isDesktop = () => process.env.MSWEB_DESKTOP === '1';
+const DESKTOP_SESSION = Object.freeze({
+  sid: 'desktop',
+  userId: 'desktop-local',
+  username: 'local',
+  role: 'admin',
+  mustChange: false,
+  csrf: 'desktop-local',
+  ip: '127.0.0.1',
+  createdAt: Date.now(),
+});
 let authHook = null;
 let staticRoot = WEB;
 
@@ -448,6 +463,7 @@ async function handleApi(req, res, url, started) {
     if (!route) throw notFound('error.route_not_found');
 
     const ctx = await buildContext(req, res, params, url);
+    if (isDesktop()) ctx.session = DESKTOP_SESSION;
 
     // Authentication & authorisation.
     if (route.opts.auth !== false) {

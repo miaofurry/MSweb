@@ -23,6 +23,15 @@ Nginx · MySQL · Redis · PHP · frpc · cloudflared —— 压缩包只有面�
 | 运行依赖 | 有 `MSweb.exe` 时可自动获取便携 Node，也可用系统 Node ≥18 | 需自行装 Node |
 | 界面 | 现代深色/浅色面板，中英双语，离线可用 | 老式控制台 |
 
+## 桌面版（免登录 · 内置组件）
+
+- 发布包 `MSweb-Desktop-<版本>-win64.zip`，双击 `Setup.exe` 默认装到 `C:\MSweb-Lite`
+- 原生窗口（WebView2）+ 托盘图标，界面和网页版是同一套前端，本机访问**不需要账号密码**
+- 包内自带 Nginx / MySQL / Redis / PHP / frpc / cloudflared 与便携版 Node 22，首次启动不联网
+- 只监听 `127.0.0.1`；关闭窗口最小化到托盘，退出后删目录即卸载
+
+详见 [docs/DESKTOP.md](docs/DESKTOP.md)。
+
 ## 组件与下载源
 
 面板「设置 → 组件下载」列出 6 个组件，逐个或一键安装：

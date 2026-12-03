@@ -3,6 +3,20 @@
 所有重要变更都记在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.1-desktop] — 2026-12-03
+
+新增「纯桌面版」：WebView2 原生窗口，本机免登录，组件全部内置。
+
+### 新增
+- `--desktop` 启动模式：固定绑定 `127.0.0.1`，用本机管理员会话跳过登录与改密，
+  `/api/auth/me` 返回 `desktop: true`，前端隐藏退出登录和改密入口
+- `MSwebDesktop.exe`（C# WinForms + WebView2）：单实例、托盘菜单（打开 / 重启 / 目录 / 退出）、
+  关窗最小化到托盘、退出时结束 Node 子进程
+- `Setup.exe`：图形安装器，默认装到 `C:\MSweb-Lite`，可改路径，创建桌面与开始菜单快捷方式，
+  支持 `Setup.exe /S /D=<目录>` 静默安装
+- 桌面版发布包：内置 6 个组件 + 便携版 Node 22，`build/package_desktop.ps1` 一键打包
+- 文档 `docs/DESKTOP.md`
+
 ## [1.0.1-lite] — 2026-12-03
 
 组件下载全部改为自建镜像，安装包依旧零第三方二进制。

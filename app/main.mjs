@@ -152,6 +152,8 @@ async function shutdown(code = 0) {
 async function main(argv) {
   const args = argv.slice(2);
   const flag = name => args.includes(`--${name}`);
+  if (flag('desktop')) process.env.MSWEB_DESKTOP = '1';
+  const DESKTOP = process.env.MSWEB_DESKTOP === '1';
   const value = name => {
     const idx = args.indexOf(`--${name}`);
     return idx >= 0 ? args[idx + 1] : null;
@@ -192,7 +194,7 @@ async function main(argv) {
   const boot = bootstrap();
   const firstRun = Boolean(boot.created);
 
-  const hostCfg = value('host') || (cfg.get('panel.allowLan') ? '0.0.0.0' : cfg.get('panel.host', '127.0.0.1'));
+  const hostCfg = DESKTOP ? '127.0.0.1' : (value('host') || (cfg.get('panel.allowLan') ? '0.0.0.0' : cfg.get('panel.host', '127.0.0.1')));
   const preferred = Number(value('port') || cfg.get('panel.port', 8080));
   let picked;
   try {
@@ -220,7 +222,10 @@ async function main(argv) {
   }
 
   // 5. Console banner.
-  if (firstRun) {
+  if (DESKTOP) {
+    say(`${C.green}${APP_NAME} ${VERSION} — 桌面模式 / desktop mode${C.reset}`);
+    say(`${C.gray}本机免登录，地址 ${url}${C.reset}`);
+  } else if (firstRun) {
     const file = writeCredentials(boot.username, boot.password, url);
     bannerFirstRun({ username: boot.username, password: boot.password, url, file });
   } else {

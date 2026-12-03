@@ -27,6 +27,7 @@ const ROUTES = [
 
 const state = {
   user: null,
+  desktop: false,
   version: '',
   currentRoute: null,
   pageCleanup: null,
@@ -318,6 +319,7 @@ function bindTopbar() {
   const userMenu = $('#user-menu');
   userBtn.addEventListener('click', e => { e.stopPropagation(); userMenu.classList.toggle('hidden'); });
   document.addEventListener('click', () => userMenu.classList.add('hidden'));
+  if (state.desktop) userMenu.querySelector('[data-act="logout"]')?.remove();
   userMenu.querySelectorAll('button').forEach(btn => {
     btn.addEventListener('click', () => {
       const act = btn.dataset.act;
@@ -336,11 +338,11 @@ async function openAccountDialog() {
         <select id="acct-lang" class="select"><option value="zh">中文</option><option value="en">English</option></select></label>
       <label class="field"><span>${t('set.theme')}</span>
         <select id="acct-theme" class="select"><option value="dark">Dark</option><option value="light">Light</option></select></label>
-      <hr class="hr">
+      ${state.desktop ? '' : `<hr class="hr">
       <h4 style="margin:0 0 12px">${t('force.password')}</h4>
       <label class="field"><span>${t('force.current')}</span><input id="acct-cur" type="password"></label>
       <label class="field"><span>${t('force.password')}</span><input id="acct-new" type="password"></label>
-      <div id="acct-msg" class="form-error hidden"></div>`,
+      <div id="acct-msg" class="form-error hidden"></div>`}`,
     actions: [
       { label: t('common.cancel'), className: 'btn-ghost' },
       { label: t('common.save'), className: 'btn-primary', onClick: async ({ mask }) => {
@@ -398,6 +400,8 @@ async function boot() {
   // Try to restore an existing session.
   try {
     const me = await api.get('/api/auth/me');
+    state.desktop = Boolean(me.desktop);
+    if (state.desktop) document.body.classList.add('desktop-mode');
     if (me.user?.mustChange) { enterForceChange(false); hide($('#boot')); return; }
     setCsrf(me.csrf);
     hide($('#boot'));
