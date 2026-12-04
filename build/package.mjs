@@ -196,7 +196,7 @@ async function main() {
     const src = path.join(ROOT, dir);
     if (!fs.existsSync(src)) continue;
     const filter = dir === 'build'
-      ? (s, item) => !['dist', '.cache', '.stage', '.iexpress'].includes(item.name)
+      ? (s, item) => !['dist', '.cache', '.stage', '.iexpress', 'desktop_pub', '_node'].includes(item.name)
         && !item.name.endsWith('.zip')
         && !item.name.startsWith('_')      // local probes / logs
       : () => true;

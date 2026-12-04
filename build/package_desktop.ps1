@@ -1,4 +1,5 @@
-# Assemble MSweb Desktop: installer + payload with every component and Node.
+# Assemble MSweb Desktop: .NET 10 native client (WPF, no WebView2) + full payload.
+# Usage:  pwsh -File build\package_desktop.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -7,10 +8,17 @@ $ver = (Select-String -Path 'app\version.mjs' -Pattern "VERSION = '([^']+)'").Ma
 $name = "MSweb-Desktop-$ver-win64"
 $dist = Join-Path $root 'build\dist'
 $stage = Join-Path $dist $name
-$payload = Join-Path $stage 'payload'
 
+Write-Host "1/4 publishing native client ($ver)…"
+$pub = Join-Path $root 'build\desktop_pub'
+if (Test-Path $pub) { Remove-Item $pub -Recurse -Force }
+& dotnet publish 'desktop\MSweb.Desktop\MSweb.Desktop.csproj' -c Release -r win-x64 --self-contained true `
+    -p:PublishReadyToRun=false -p:Version=$ver -v q --nologo -o $pub
+if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
+
+Write-Host "2/4 staging $name…"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-New-Item -ItemType Directory -Force $payload | Out-Null
+New-Item -ItemType Directory -Force $stage | Out-Null
 
 function Copy-Dir($from, $to) {
   New-Item -ItemType Directory -Force $to | Out-Null
@@ -18,64 +26,70 @@ function Copy-Dir($from, $to) {
   if ($LASTEXITCODE -ge 8) { throw "robocopy failed for $from" }
 }
 
+Copy-Dir $pub $stage
 foreach ($dir in 'app', 'web', 'components', 'runtime', 'docs') {
-  Copy-Dir (Join-Path $root $dir) (Join-Path $payload $dir)
+  if (Test-Path (Join-Path $root $dir)) { Copy-Dir (Join-Path $root $dir) (Join-Path $stage $dir) }
 }
 foreach ($file in 'README.md', 'LICENSE', 'CHANGELOG.md', 'package.json') {
-  Copy-Item (Join-Path $root $file) $payload -Force
+  Copy-Item (Join-Path $root $file) $stage -Force
 }
-foreach ($file in 'MSwebDesktop.exe', 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll') {
-  Copy-Item (Join-Path $root "build\desktop\$file") $payload -Force
-}
-Copy-Item (Join-Path $root 'build\desktop\Setup.exe') $stage -Force
 
 $bat = @'
 @echo off
-cd /d "%~dp0payload"
-start "" "MSwebDesktop.exe"
+setlocal
+set "EXE=%~dp0MSwebDesktop.exe"
+set "DIR=%~dp0"
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop')+'\MSweb 桌面版.lnk'); $s.TargetPath=$env:EXE; $s.WorkingDirectory=$env:DIR; $s.IconLocation=$env:EXE; $s.Save()"
+echo 已创建桌面快捷方式：MSweb 桌面版
+pause
 '@
-$bat | Set-Content -Path (Join-Path $stage '启动桌面版.bat') -Encoding ascii -NoNewline
+Set-Content -Path (Join-Path $stage '创建桌面快捷方式.bat') -Value $bat -Encoding ascii
 
 $readme = @'
-MSweb 桌面版
-=================
+MSweb 桌面版（原生客户端）
+==========================
 
-这是一个「双击就用、不用登录」的桌面客户端：界面和网页版完全一致，
-但服务只监听 127.0.0.1，本机访问不需要账号密码。
+界面是用 .NET 10 / WPF 原生写的，没有 WebView2 套壳，也不用另装 .NET 运行时。
+后端仍是和网页版同一套（Nginx / MySQL / Redis / PHP / frp / cloudflared、站点、
+备份），所以两个版本的行为完全一致。
 
-安装
-----
-1. 双击 Setup.exe
-2. 安装位置默认 C:\MSweb，可以改成别的盘
-3. 装完自动创建桌面和开始菜单快捷方式，并直接启动
-
-已内置
+怎么用
 ------
-Nginx 1.28.0 / MySQL 8.0.28 / Redis 5.0.14.1 / PHP 8.3.14 /
-frpc 0.61.0 / cloudflared 2026.11.2，以及便携版 Node 22，
-首次启动不需要联网下载任何组件。
+1. 把整个文件夹放到一个纯英文路径下，推荐 C:\MSweb
+   （不要放在「下载」这类带中文用户名的路径里，nginx 和 MySQL 认不了中文路径）
+2. 双击 MSwebDesktop.exe
+3. 想放桌面图标就双击「创建桌面快捷方式.bat」
 
-使用
-----
-- 关闭窗口 = 最小化到托盘，服务继续运行
-- 托盘菜单可以重启服务、打开数据目录、退出
-- 数据都在安装目录的 data\ 里，整个文件夹拷走就能迁移
+本机打开不需要账号密码（桌面版用本机信任免登录）；要站点真的跑起来仍然需要
+组件，本包已经内置全部 6 个组件和便携 Node，首次启动不用联网下载任何东西。
 
-卸载
-----
-退出程序后直接删除安装目录即可，不写注册表、不装系统服务。
+数据在哪
+--------
+英文路径：安装目录下的 data\（站点、证书、备份、日志都在里面）
+中文路径：自动改用 C:\MSwebData\data\，界面仪表盘上会有提示卡片
+整个文件夹 + data 拷走就是完整迁移。
+
+关窗口
+------
+点 × 默认是最小化到托盘，服务继续跑；托盘右键可以退出。
+退出时会顺带把 nginx / MySQL / Redis / PHP / frpc 停掉。
+
+不需要的时候
+------------
+先退出程序，再删掉这个文件夹即可。不写注册表、不装系统服务、不装驱动。
 '@
 Set-Content -Path (Join-Path $stage '使用说明.txt') -Value $readme -Encoding UTF8
 
+Write-Host "3/4 zipping…"
 $zip = Join-Path $dist "$name.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 & 'C:\Program Files\7-Zip\7z.exe' a -tzip -mx=1 -mmt=8 $zip $stage | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "7z failed ($LASTEXITCODE)" }
 
+Write-Host "4/4 hashing…"
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
 "$hash  $name.zip" | Set-Content -Path "$zip.sha256" -Encoding ASCII
 
-$size = (Get-Item $zip).Length / 1MB
 "release : build\dist\$name.zip"
-"size    : {0:N1} MB" -f $size
+"size    : {0:N1} MB" -f ((Get-Item $zip).Length / 1MB)
 "sha256  : $hash"

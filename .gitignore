@@ -13,6 +13,7 @@ components/manifest.json
 
 # build output
 build/dist/
+build/desktop_pub/
 build/.cache/
 build/.stage/
 build/.iexpress/
@@ -31,3 +32,7 @@ npm-debug.log*
 build/_node.zip
 build/_node/
 build/*.zip
+
+# .NET desktop client
+desktop/**/bin/
+desktop/**/obj/

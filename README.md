@@ -9,9 +9,9 @@ Nginx · MySQL · Redis · PHP · frpc · cloudflared —— 不写注册表、�
 |---|---|---|---|
 | 压缩包 | `MSweb-Lite-<版本>-win64.zip`（约 1 MB） | `MSweb-<版本>-win64.zip`（约 235 MB） | `MSweb-Desktop-<版本>-win64.zip`（约 235 MB） |
 | 组件 | 面板内一键下载 | **全部内置**，开箱即用 | **全部内置** |
-| 入口 | 双击 `MSweb.exe`，浏览器开面板 | 解压后 `MSweb.exe` / `start.bat` | 双击 `Setup.exe` 安装，桌面快捷方式 |
+| 入口 | 双击 `MSweb.exe`，浏览器开面板 | 解压后 `MSweb.exe` / `start.bat` | 解压后双击 `MSwebDesktop.exe` |
 | 登录 | 首次显示账号 + 随机密码，强制改密 | 同左 | **本机免登录**，直接进面板 |
-| 外壳 | 浏览器 | 浏览器 | WebView2 原生窗口 + 托盘 |
+| 外壳 | 浏览器 | 浏览器 | .NET 10 / WPF 原生窗口 + 托盘（无 WebView2） |
 | 监听 | 可开局域网 | 可开局域网 | 固定 `127.0.0.1` |
 
 三个包共用同一份 `app/`、`web/` 代码和同一个版本号，发布时一起出、版本永远对齐。
@@ -35,7 +35,7 @@ Nginx · MySQL · Redis · PHP · frpc · cloudflared —— 不写注册表、�
 |---|---|---|
 | 双击 `MSweb.exe` | **免密码**，直接进 | 仍要账号密码 |
 | `start.bat` / `node app\main.mjs` | 要账号密码（首次在控制台打印） | 要账号密码 |
-| 桌面版 `Setup.exe` 装出来的窗口 | **免密码**，只监听 127.0.0.1 | 不对外 |
+| 桌面版 `MSwebDesktop.exe` | **免密码**，只监听 127.0.0.1 | 不对外 |
 
 免密只对 `127.0.0.1` 生效：`MSweb.exe` 会给子进程设置 `MSWEB_LOCAL_TRUST=1`，
 来自本机的请求直接拿管理员会话；换成命令行启动就没有这个变量，照旧走登录和强制改密。

@@ -1,0 +1,64 @@
+<UserControl x:Class="MSweb.Desktop.Views.TunnelsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <Grid Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="内网穿透" Style="{StaticResource H1}" />
+                    <TextBlock x:Name="SubtitleText" Text="frpc 和 cloudflared 都是同一套后端在管，这里只是原生开关" Style="{StaticResource Muted}" Margin="0,4,0,0" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="刷新" Click="Refresh_Click" />
+                </StackPanel>
+            </Grid>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="frpc" Style="{StaticResource H2}" />
+                            <TextBlock x:Name="FrpMeta" Style="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Border x:Name="FrpBadge" Background="{StaticResource SurfaceAlt}" CornerRadius="7" Padding="9,3" Margin="0,0,10,0">
+                                <TextBlock x:Name="FrpState" Text="已停止" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            </Border>
+                            <Button x:Name="FrpButton" Content="启动" Click="FrpToggle_Click" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="FrpHint" Style="{StaticResource Muted}" FontSize="12" Margin="0,12,0,0" />
+                    <StackPanel x:Name="FrpTunnels" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel>
+                            <TextBlock Text="cloudflared" Style="{StaticResource H2}" />
+                            <TextBlock x:Name="CfMeta" Style="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Border x:Name="CfBadge" Background="{StaticResource SurfaceAlt}" CornerRadius="7" Padding="9,3" Margin="0,0,10,0">
+                                <TextBlock x:Name="CfState" Text="已停止" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                            </Border>
+                            <Button x:Name="CfButton" Content="启动" Click="CfToggle_Click" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="CfHint" Style="{StaticResource Muted}" FontSize="12" Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="详细配置请用网页面板" Style="{StaticResource H2}" Margin="0,0,0,8" />
+                    <TextBlock Text="隧道服务端地址、访问密钥、Cloudflare Token 这些要填表单的东西还在网页版里；桌面版只管起停和看状态。"
+                               Style="{StaticResource Muted}" FontSize="12" />
+                    <Button Content="在浏览器中打开面板" Style="{StaticResource GhostButton}" Margin="0,10,0,0"
+                            HorizontalAlignment="Left" Click="OpenPanel_Click" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

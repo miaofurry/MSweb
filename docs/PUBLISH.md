@@ -8,7 +8,7 @@
 
 ```js
 export const APP_NAME = 'MSweb';
-export const VERSION = '1.0.5';
+export const VERSION = '1.0.6';
 export const BUILD = 'unified-2026.12';
 export const GITHUB_URL = 'https://github.com/miaofurry/MSweb';
 ```
@@ -19,7 +19,7 @@ export const GITHUB_URL = 'https://github.com/miaofurry/MSweb';
 
 - Node 18+（本机打调用）
 - 7-Zip：`C:\Program Files\7-Zip\7z.exe`
-- WebView2 托管控件：`build\desktop\Microsoft.Web.WebView2.*.dll` + `WebView2Loader.dll`
+- .NET SDK 10（`dotnet --list-sdks` 里要有 `10.0.x`）——桌面版编译用
 
 ## 2. 取组件与运行时
 
@@ -44,12 +44,9 @@ copy build\_node\node-v22.23.2-win-x64\node.exe runtime\node.exe
 # 根目录原生启动器（Lite 用）
 powershell -ExecutionPolicy Bypass -File build\build_exe.ps1 -Root "$PWD" -Force
 
-# 桌面客户端 + 安装器
-$csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-& $csc /nologo /target:winexe /platform:x64 /langversion:5 /out:build\desktop\MSwebDesktop.exe `
-  /r:build\desktop\Microsoft.Web.WebView2.Core.dll /r:build\desktop\Microsoft.Web.WebView2.WinForms.dll `
-  build\desktop_launcher.cs
-& $csc /nologo /target:winexe /platform:x64 /langversion:5 /out:build\desktop\Setup.exe build\desktop_setup.cs
+# 桌面客户端（.NET 10 / WPF，self-contained，无 WebView2）
+# package_desktop.ps1 里会自己跑 dotnet publish，这里单独编译只为看报错：
+dotnet build desktop\MSweb.Desktop\MSweb.Desktop.csproj -c Release
 ```
 
 ## 4. 打包
@@ -69,9 +66,9 @@ node build\package.mjs --edition=standard --with-components --with-runtime
 产物：
 
 ```
-build\dist\MSweb-Lite-1.0.5-win64.zip        约 1 MB
-build\dist\MSweb-1.0.5-win64.zip             约 235 MB
-build\dist\MSweb-Desktop-1.0.5-win64.zip     约 235 MB
+build\dist\MSweb-Lite-1.0.6-win64.zip        约 1 MB
+build\dist\MSweb-1.0.6-win64.zip             约 235 MB
+build\dist\MSweb-Desktop-1.0.6-win64.zip     约 380 MB
 （各带一个 .sha256）
 ```
 
@@ -79,20 +76,20 @@ build\dist\MSweb-Desktop-1.0.5-win64.zip     约 235 MB
 
 ```bat
 git add -A
-git commit -m "chore: release 1.0.5"
-git tag v1.0.5
+git commit -m "chore: release 1.0.6"
+git tag v1.0.6
 git push origin main
-git push origin v1.0.5
+git push origin v1.0.6
 ```
 
 在 `miaofurry/MSweb` 建 **一个** Release，附上三个 zip 和三个 `.sha256`：
 
 ```bat
-gh release create v1.0.5 ^
-  build\dist\MSweb-Lite-1.0.5-win64.zip build\dist\MSweb-Lite-1.0.5-win64.zip.sha256 ^
-  build\dist\MSweb-1.0.5-win64.zip build\dist\MSweb-1.0.5-win64.zip.sha256 ^
-  build\dist\MSweb-Desktop-1.0.5-win64.zip build\dist\MSweb-Desktop-1.0.5-win64.zip.sha256 ^
-  --title "MSweb 1.0.5" --notes-file CHANGELOG.md
+gh release create v1.0.6 ^
+  build\dist\MSweb-Lite-1.0.6-win64.zip build\dist\MSweb-Lite-1.0.6-win64.zip.sha256 ^
+  build\dist\MSweb-1.0.6-win64.zip build\dist\MSweb-1.0.6-win64.zip.sha256 ^
+  build\dist\MSweb-Desktop-1.0.6-win64.zip build\dist\MSweb-Desktop-1.0.6-win64.zip.sha256 ^
+  --title "MSweb 1.0.6" --notes-file CHANGELOG.md
 ```
 
 > 历史版本只保留最新的一个：发完新版本就把旧 Release 删掉，避免下载到过期包。
@@ -108,7 +105,7 @@ gh release create v1.0.5 ^
 - [ ] 三个 zip 都能下载，大小对得上
 - [ ] Lite：解压 → `MSweb.exe` → 浏览器出面板 → 组件页能装 nginx
 - [ ] 标准版：解压 → `MSweb.exe` → 服务页 nginx 直接「运行中」
-- [ ] 桌面版：`Setup.exe` → 装上 → 免登录进面板
+- [ ] 桌面版：解压 → `MSwebDesktop.exe` → 原生窗口免登录进面板，六个页面都有数据
 - [ ] 面板「关于」里的版本号与 tag 一致
 
 ## 8. 第三方许可

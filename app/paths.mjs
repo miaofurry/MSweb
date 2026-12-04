@@ -35,9 +35,10 @@ export const RUNTIME_ROOT = path.resolve(
 
 /**
  * Set when the binaries had to move out of the install folder. The UI shows a
- * hint and the panel logs it once at startup.
+ * hint and the panel logs it once at startup. Explicit MSWEB_DATA /
+ * MSWEB_COMPONENTS overrides mean the caller already decided, so stay quiet.
  */
-export const RELOCATED = RUNTIME_ROOT !== ROOT;
+export const RELOCATED = RUNTIME_ROOT !== ROOT && !process.env.MSWEB_DATA && !process.env.MSWEB_COMPONENTS;
 
 export const APP = path.join(ROOT, 'app');
 export const WEB = path.join(ROOT, 'web');
