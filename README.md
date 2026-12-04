@@ -1,20 +1,21 @@
 # MSweb
 
-**一个仓库，三种形态的 Windows 建站面板** · *One repo, three editions*
+**一个仓库，四种形态的建站面板** · *One repo, four editions*
 
 Nginx · MySQL · Redis · PHP · frpc · cloudflared —— 不写注册表、不装系统服务、不用 Docker，
-整个文件夹就是你的服务器。MIT 许可。
+整个文件夹就是你的服务器；Linux 上一条命令装成 systemd 服务。MIT 许可。
 
-| | **Lite** | **标准版** | **桌面版** |
-|---|---|---|---|
-| 压缩包 | `MSweb-Lite-<版本>-win64.zip`（约 1 MB） | `MSweb-<版本>-win64.zip`（约 235 MB） | `MSweb-Desktop-<版本>-win64.zip`（约 235 MB） |
-| 组件 | 面板内一键下载 | **全部内置**，开箱即用 | **全部内置** |
-| 入口 | 双击 `MSweb.exe`，浏览器开面板 | 解压后 `MSweb.exe` / `start.bat` | 解压后双击 `MSwebDesktop.exe` |
-| 登录 | 首次显示账号 + 随机密码，强制改密 | 同左 | **本机免登录**，直接进面板 |
-| 外壳 | 浏览器 | 浏览器 | .NET 10 / WPF 原生窗口 + 托盘（无 WebView2） |
-| 监听 | 可开局域网 | 可开局域网 | 固定 `127.0.0.1` |
+| | **Lite** | **标准版** | **桌面版** | **Linux 版** |
+|---|---|---|---|---|
+| 压缩包 | `MSweb-Lite-<版本>-win64.zip`（约 1 MB） | `MSweb-<版本>-win64.zip`（约 235 MB） | `MSweb-Desktop-<版本>-win64.zip`（约 300 MB） | `MSweb-Linux-<版本>-x64.tar.gz`（约 0.3 MB） |
+| 组件 | 面板内一键下载 | **全部内置**，开箱即用 | **全部内置** | 由 `install.sh` 从系统包安装 |
+| 入口 | 双击 `MSweb.exe`，浏览器开面板 | 解压后 `MSweb.exe` / `start.bat` | 解压后双击 `MSwebDesktop.exe` | `curl -fsSL https://raw.githubusercontent.com/miaofurry/msweb-linux/main/install.sh \| sudo bash` |
+| 登录 | 首次显示账号 + 随机密码，强制改密 | 同左 | **本机免登录**，直接进面板 | 同左（首启密码在 `data/logs/initial-credentials.log`） |
+| 外壳 | 浏览器 | 浏览器 | .NET 10 / WPF 原生窗口 + 托盘（无 WebView2） | 浏览器 |
+| 监听 | 可开局域网 | 可开局域网 | 固定 `127.0.0.1` | `0.0.0.0:11451`，systemd 托管 |
 
-三个包共用同一份 `app/`、`web/` 代码和同一个版本号，发布时一起出、版本永远对齐。
+四个包共用同一份 `app/`、`web/` 代码和同一个版本号，发布时一起出、版本永远对齐。
+Linux 的安装脚本单独放在 [miaofurry/msweb-linux](https://github.com/miaofurry/msweb-linux)。
 
 ## 放在哪个目录（重要）
 
@@ -79,6 +80,23 @@ Nginx · MySQL · Redis · PHP · frpc · cloudflared —— 不写注册表、�
 
 > `MSweb.exe` 找不到 Node 时会询问是否下载便携版 Node v22（约 34 MB，解压到 `runtime\`）。
 > 也可以自己装 Node 18+，或把 `node.exe` 放进 `runtime\`。
+
+## Linux 一键部署
+
+Debian 12 / Ubuntu 22.04+（x86_64），root 执行：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/miaofurry/msweb-linux/main/install.sh | sudo bash
+# 国内镜像
+curl -fsSL https://dawn.jmjmc.icu/install.sh | sudo bash
+```
+
+脚本会装 Node 运行时、解开面板、按系统包方式装 nginx / MySQL / Redis / PHP、探测空闲端口
+（面板 11451，80→8081、3306→3307、6379→6380、9000→9001），最后注册 `msweb.service` 开机自启。
+装完 `http://<服务器IP>:11451`，首次密码在 `/opt/msweb/data/logs/initial-credentials.log`。
+
+日常用 `sudo msweb status|restart|logs|deps`，日志在 `/opt/msweb/data/logs/`。
+参数：`--port`、`--prefix`、`--no-deps`、`--deps-only`。脚本仓库：[miaofurry/msweb-linux](https://github.com/miaofurry/msweb-linux)。
 
 ## 目录结构
 
