@@ -21,6 +21,7 @@ const ROUTES = [
   { id: 'backup', group: 'nav.group.ops', icon: 'archive', load: () => import('./pages/backup.js') },
   { id: 'stats', group: 'nav.group.ops', icon: 'chart', load: () => import('./pages/stats.js') },
   { id: 'terminal', group: 'nav.group.ops', icon: 'terminal', load: () => import('./pages/terminal.js') },
+  { id: 'plugins', group: 'nav.group.system', icon: 'plug', load: () => import('./pages/plugins.js') },
   { id: 'settings', group: 'nav.group.system', icon: 'cog', load: () => import('./pages/settings.js') },
   { id: 'about', group: 'nav.group.system', icon: 'info', load: () => import('./pages/about.js') },
 ];
@@ -194,6 +195,12 @@ async function enterApp(user, csrfToken) {
 
   await navigate();
   startStatusPolling();
+
+  // Plugins: paint the background layer, start the music dock, etc.
+  try {
+    const { startPlugins } = await import('./plugin-host.js');
+    startPlugins();
+  } catch { /* plugins are optional */ }
 }
 
 /* -------------------------------------------------------------- navigation */

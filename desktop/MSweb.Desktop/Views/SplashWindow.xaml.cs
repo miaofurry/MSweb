@@ -7,7 +7,8 @@ public partial class SplashWindow : Window
     public SplashWindow()
     {
         InitializeComponent();
-        VersionText.Text = "桌面版 v1.0.6";
+        var v = typeof(App).Assembly.GetName().Version;
+        VersionText.Text = $"桌面版 v{v?.Major}.{v?.Minor}.{v?.Build ?? 0}";
     }
 
     public void SetStatus(string text)

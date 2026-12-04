@@ -1,0 +1,14 @@
+{
+  "id": "music-player",
+  "name": "音乐播放器",
+  "name_en": "Music Player",
+  "version": "1.0.0",
+  "description": "上传本地音乐，在面板右下角放一个小播放器，支持播放列表、循环与音量记忆。",
+  "description_en": "Upload local music and play it from a dock in the panel corner.",
+  "author": "MSweb",
+  "icon": "music",
+  "builtin": true,
+  "order": 20,
+  "main": "server.mjs",
+  "client": "web/client.js"
+}

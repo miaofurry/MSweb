@@ -1,0 +1,14 @@
+{
+  "id": "dynamic-bg",
+  "name": "动态背景",
+  "name_en": "Dynamic Background",
+  "version": "1.0.0",
+  "description": "用视频、GIF 或 Wallpaper Engine 壁纸做面板背景，支持本地上传与文件夹导入。",
+  "description_en": "Play videos, GIFs or Wallpaper Engine wallpapers behind the panel.",
+  "author": "MSweb",
+  "icon": "image",
+  "builtin": true,
+  "order": 10,
+  "main": "server.mjs",
+  "client": "web/client.js"
+}

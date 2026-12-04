@@ -128,6 +128,7 @@ function importAllModules() {
     './modules/terminal.mjs',
     './modules/update.mjs',
     './modules/welcome.mjs',
+    './modules/plugins.mjs',
   ];
   return Promise.all(modules.map(m => import(m)));
 }
@@ -243,6 +244,16 @@ async function main(argv) {
   // 6. Routes + auth hook.
   await importAllModules();
   setAuthHooks({ resolve: sid => resolveSession(sid), });
+
+  // 6b. Plugins: serve /plugin/<id>/… assets and mount enabled plugins' routes.
+  try {
+    const { addStaticHandler } = await import('./httpd.mjs');
+    const { servePluginAsset, registerEnabledPlugins } = await import('./plugins.mjs');
+    addStaticHandler((req, res, pathname) => (pathname.startsWith('/plugin/') ? servePluginAsset(req, res, pathname) : false));
+    await registerEnabledPlugins();
+  } catch (err) {
+    console.error('[plugins] init failed:', err?.message || err);
+  }
 
   // 7. HTTP server.
   const server = createServer();

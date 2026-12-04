@@ -43,6 +43,7 @@ public partial class App : Application
             var window = new MainWindow(host, Api, me);
             Current.MainWindow = window;
             window.Show();
+            Tray.Show(window);
             splash.Close();
         }
         catch (Exception ex)

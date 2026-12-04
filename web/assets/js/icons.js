@@ -43,6 +43,7 @@ const ICONS = {
   alert: '<path d="M12 3l9.5 17H2.5z" fill="none" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke-linecap="round"/>',
   clock: '<circle cx="12" cy="12" r="9" fill="none"/><path d="M12 7v5l3 2" fill="none" stroke-linecap="round"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2" fill="none"/><path d="M3 7l9 6 9-6" fill="none"/>',
+  music: '<path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6"/><circle cx="16.5" cy="16" r="2.6"/>',
   plug: '<path d="M9 3v6M15 3v6M7 9h10v3a5 5 0 0 1-10 0zM12 17v4" fill="none" stroke-linecap="round"/>',
   route: '<circle cx="6" cy="19" r="2.5" fill="none"/><circle cx="18" cy="5" r="2.5" fill="none"/><path d="M8.5 19H14a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h6.5" fill="none"/>',
   layout: '<rect x="3" y="4" width="18" height="16" rx="2" fill="none"/><path d="M3 9h18M9 9v11" fill="none"/>',

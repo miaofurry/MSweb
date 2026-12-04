@@ -15,7 +15,6 @@ public partial class MainWindow : Window
     readonly ApiClient _api;
     readonly Dictionary<string, UserControl> _pages = new();
     readonly JsonElement _me;
-    bool _closing;
 
     public MainWindow(BackendHost backend, ApiClient api, JsonElement me)
     {
@@ -87,31 +86,12 @@ public partial class MainWindow : Window
     void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     void Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
 
-    async void Close_Click(object sender, RoutedEventArgs e)
+    void Close_Click(object sender, RoutedEventArgs e)
     {
-        if (_closing) { Close(); return; }
-        _closing = true;
-        try
-        {
-            var answer = MessageBox.Show(
-                "退出 MSweb 桌面版？\n\n服务（nginx / MySQL / Redis / PHP）会一起停止。\n" +
-                "如果只想关闭窗口，点「否」，程序会留在任务栏托盘继续运行。",
-                "MSweb", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-
-            if (answer == MessageBoxResult.Cancel) { _closing = false; return; }
-            if (answer == MessageBoxResult.No)
-            {
-                _closing = false;
-                Hide();
-                Tray.Show(this);
-                return;
-            }
-
-            await _backend.StopServicesAsync();
-            Tray.Remove();
-            Close();
-        }
-        catch { Close(); }
+        // 点 ✕ 只是把窗口收进托盘，服务继续在后台跑；真正的退出在托盘菜单里。
+        Hide();
+        Tray.Show(this);
+        Tray.NotifyOnce();
     }
 
     void OpenInBrowser_Click(object sender, RoutedEventArgs e) => RunDetached(_backend.Url);

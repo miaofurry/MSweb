@@ -355,7 +355,24 @@ const MIME = {
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.m4v': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+  '.ogv': 'video/ogg',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.aac': 'audio/aac',
+  '.flac': 'audio/flac',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.opus': 'audio/opus',
+  '.json': 'application/json; charset=utf-8',
 };
+
+// Extra static handlers (plugin assets) get first refusal on GET/HEAD.
+const extraStatic = [];
+export function addStaticHandler(fn) { extraStatic.push(fn); }
 
 function serveStatic(req, res, pathname) {
   let rel = decodeURIComponent(pathname);
@@ -431,6 +448,9 @@ export function createServer() {
     }
 
     if (req.method === 'GET' || req.method === 'HEAD') {
+      for (const handler of extraStatic) {
+        try { if (handler(req, res, pathname)) return; } catch { /* fall through */ }
+      }
       if (serveStatic(req, res, pathname)) return;
       // SPA fallback for client-side routes.
       if (!path.extname(pathname) && serveStatic(req, res, '/index.html')) return;

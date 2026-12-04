@@ -17,7 +17,7 @@ public partial class SettingsView : UserControl, IRefreshable
         InitializeComponent();
         _api = api;
         _host = host;
-        VersionText.Text = $"MSweb {host.Version} · 桌面版 1.0.6";
+        VersionText.Text = $"MSweb {host.Version} · 桌面版";
         PortText.Text = $"127.0.0.1:{host.Port}（只监听本机）";
     }
 

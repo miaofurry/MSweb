@@ -191,8 +191,11 @@ async function main() {
   rmrf(STAGE);
   fs.mkdirSync(STAGE, { recursive: true });
 
-  // 1. Application code.
-  for (const dir of ['app', 'web', 'docs', 'build']) {
+  // 1. Application code. Lite ships the plugin engine but no bundled plugins
+  //    (it can still install plugins from a zip); Standard ships both plugins.
+  const codeDirs = ['app', 'web', 'docs', 'build'];
+  if (EDITION === 'standard') codeDirs.push('plugins');
+  for (const dir of codeDirs) {
     const src = path.join(ROOT, dir);
     if (!fs.existsSync(src)) continue;
     const filter = dir === 'build'

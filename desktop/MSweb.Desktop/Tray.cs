@@ -8,6 +8,7 @@ namespace MSweb.Desktop;
 public static class Tray
 {
     static WF.NotifyIcon? _icon;
+    static bool _hintShown;
 
     public static void Show(MainWindow window)
     {
@@ -40,6 +41,19 @@ public static class Tray
     }
 
     static int Port() => App.Backend?.Port ?? 8080;
+
+    /// <summary>第一次收进托盘时提示一次，让用户知道图标在哪。</summary>
+    public static void NotifyOnce()
+    {
+        if (_hintShown || _icon is null) return;
+        _hintShown = true;
+        try
+        {
+            _icon.ShowBalloonTip(3000, "MSweb 仍在后台运行",
+                "窗口已收进托盘，双击图标恢复，右键可退出。", WF.ToolTipIcon.Info);
+        }
+        catch { /* some shells disable balloons */ }
+    }
 
     public static void Remove()
     {

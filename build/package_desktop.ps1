@@ -27,7 +27,7 @@ function Copy-Dir($from, $to) {
 }
 
 Copy-Dir $pub $stage
-foreach ($dir in 'app', 'web', 'components', 'runtime', 'docs') {
+foreach ($dir in 'app', 'web', 'components', 'runtime', 'docs', 'plugins') {
   if (Test-Path (Join-Path $root $dir)) { Copy-Dir (Join-Path $root $dir) (Join-Path $stage $dir) }
 }
 foreach ($file in 'README.md', 'LICENSE', 'CHANGELOG.md', 'package.json') {
