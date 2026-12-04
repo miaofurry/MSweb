@@ -179,6 +179,7 @@ export async function render(root, ctx) {
         try {
           const r = await api.post(`/api/components/${btn.dataset.install}/install`, { force: btn.dataset.force === '1' });
           if (r.skipped && r.alreadyRunning) toast(t('comp.busy'), 'warn');
+          else if (r.systemManaged) toast(r.message || 'Linux 版组件由系统包提供', 'warn');
           await load();
         } catch (err) { toast(errorText(err), 'err'); btn.disabled = false; }
       }));
@@ -190,7 +191,12 @@ export async function render(root, ctx) {
       tabEl.querySelectorAll('[data-remove]').forEach(btn => btn.addEventListener('click', async () => {
         if (!(await confirmDialog(t('comp.uninstall') + ' ' + btn.dataset.remove + '?', { danger: true }))) return;
         btn.disabled = true;
-        try { await api.post(`/api/components/${btn.dataset.remove}/uninstall`); toast(t('comp.removed'), 'ok'); await load(); }
+        try {
+          const r = await api.post(`/api/components/${btn.dataset.remove}/uninstall`);
+          if (r.systemManaged) toast(r.message || '系统包组件不在面板卸载', 'warn');
+          else toast(t('comp.removed'), 'ok');
+          await load();
+        }
         catch (err) { toast(errorText(err), 'err'); btn.disabled = false; }
       }));
     }

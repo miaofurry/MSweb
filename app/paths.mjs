@@ -30,7 +30,7 @@ export const ROOT = path.resolve(process.env.MSWEB_HOME || path.join(here, '..')
 /** Components and data live here; equals ROOT unless ROOT is not ANSI-safe. */
 export const RUNTIME_ROOT = path.resolve(
   process.env.MSWEB_RUNTIME_ROOT
-    || (isAnsiSafe(ROOT) ? ROOT : path.join(process.env.SystemDrive || 'C:', 'MSwebData')),
+    || (process.platform !== 'win32' || isAnsiSafe(ROOT) ? ROOT : path.join(process.env.SystemDrive || 'C:', 'MSwebData')),
 );
 
 /**

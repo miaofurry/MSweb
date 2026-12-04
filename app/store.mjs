@@ -21,7 +21,9 @@ function defaults() {
   return {
     meta: { version: VERSION, createdAt: new Date().toISOString(), initialized: false, resetCount: 0 },
     panel: {
-      host: '127.0.0.1',
+      // Linux normally runs headless behind a tunnel, so it listens on all
+      // interfaces out of the box; Windows keeps the loopback default.
+      host: process.platform === 'win32' ? '127.0.0.1' : '0.0.0.0',
       port: 8080,
       autoOpen: true,
       sessionHours: 12,

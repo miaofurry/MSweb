@@ -7,6 +7,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { COMPONENT_PATHS, DBFILES, BACKUPS, findExecutable, CONF } from '../paths.mjs';
 import { cfg } from '../store.mjs';
@@ -15,10 +16,10 @@ import { logbus } from '../logbus.mjs';
 
 const IS_WIN = process.platform === 'win32';
 
-const MYSQL_FILES = IS_WIN ? ['mysql.exe'] : ['mysql'];
-const ADMIN_FILES = IS_WIN ? ['mysqladmin.exe'] : ['mysqladmin'];
-const DUMP_FILES = IS_WIN ? ['mysqldump.exe'] : ['mysqldump'];
-const DAEMON_FILES = IS_WIN ? ['mysqld.exe'] : ['mysqld'];
+const MYSQL_FILES = IS_WIN ? ['mysql.exe'] : ['mysql', 'mariadb'];
+const ADMIN_FILES = IS_WIN ? ['mysqladmin.exe'] : ['mysqladmin', 'mariadb-admin'];
+const DUMP_FILES = IS_WIN ? ['mysqldump.exe'] : ['mysqldump', 'mariadb-dump'];
+const DAEMON_FILES = IS_WIN ? ['mysqld.exe'] : ['mysqld', 'mariadbd'];
 
 export const mysqlBin = () => findExecutable(COMPONENT_PATHS.mysql, MYSQL_FILES);
 export const adminBin = () => findExecutable(COMPONENT_PATHS.mysql, ADMIN_FILES);
@@ -154,8 +155,15 @@ export async function describeTable(db, table) {
 /* ------------------------------------------------------------------ users */
 
 export async function listUsers() {
-  const { rows } = await query(`SELECT user AS name, host, plugin, account_locked AS locked FROM mysql.user ORDER BY user, host`);
-  return rows.map(r => ({ ...r, isRoot: r.name === 'root' }));
+  const base = 'SELECT user AS name, host, plugin';
+  try {
+    const { rows } = await query(`${base}, account_locked AS locked FROM mysql.user ORDER BY user, host`);
+    return rows.map(r => ({ ...r, isRoot: r.name === 'root' }));
+  } catch {
+    // MariaDB has no account_locked column — retry without it.
+    const { rows } = await query(`${base}, 0 AS locked FROM mysql.user ORDER BY user, host`);
+    return rows.map(r => ({ ...r, isRoot: r.name === 'root' }));
+  }
 }
 
 export async function createUser(username, password, host = 'localhost', grants = []) {
@@ -224,6 +232,18 @@ export async function restoreFromFile(db, file) {
 
 /* --------------------------------------------------------------- lifecycle */
 
+/** Locate a helper script shipped by the distro package (mariadb-install-db). */
+function findSystemScript(names) {
+  const dirs = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
+  for (const name of names) {
+    for (const dir of dirs) {
+      const candidate = path.join(dir, name);
+      try { if (fs.existsSync(candidate)) return candidate; } catch { /* ignore */ }
+    }
+  }
+  return null;
+}
+
 /** First run: create the data directory (insecure root, locked down right after). */
 export async function prepareDatadir() {
   const daemon = daemonBin();
@@ -244,6 +264,33 @@ export async function prepareDatadir() {
   if (leftovers.length) logbus.warn('mysql', `cleared ${leftovers.length} leftover item(s) from an unfinished data directory`);
 
   const before = Number(cfg.get('meta.resetCount', 0));
+
+  // MariaDB has no --initialize-insecure; it ships mariadb-install-db instead.
+  if (process.platform !== 'win32' && /mariadb/i.test(path.basename(daemon))) {
+    const script = findSystemScript(['mariadb-install-db', 'mysql_install_db']);
+    if (!script) {
+      throw Object.assign(new Error('找不到 mariadb-install-db，请先安装 mariadb-server 软件包'), { code: 'db.init_failed' });
+    }
+    const user = process.env.USER || process.env.LOGNAME || os.userInfo().username;
+    logbus.info('mysql', `initialising MariaDB data directory via ${path.basename(script)}`);
+    await new Promise((resolve, reject) => {
+      execFile(script, [
+        `--datadir=${DBFILES}`,
+        '--auth-root-authentication-method=normal',
+        '--skip-test-db',
+        `--user=${user}`,
+      ], { timeout: 180000 }, err => (err ? reject(err) : resolve()));
+    }).catch(err => {
+      logbus.error('mysql', `initialise failed: ${err.message}`);
+      throw Object.assign(new Error('MySQL 数据目录初始化失败，详见日志'), { code: 'db.init_failed' });
+    });
+    if (!fs.existsSync(path.join(DBFILES, 'mysql'))) {
+      throw Object.assign(new Error('MySQL 数据目录初始化后仍不完整'), { code: 'db.init_incomplete' });
+    }
+    logbus.info('mysql', `data directory ready (resetCount=${before})`);
+    return { ok: true, initialized: false, flavour: 'mariadb' };
+  }
+
   logbus.info('mysql', 'initialising data directory (first run)');
   await new Promise((resolve, reject) => {
     execFile(daemon, [

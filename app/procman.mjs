@@ -25,6 +25,23 @@ const whichCache = new Map();
 
 /** "nginx.exe (pid 7268)" for a port we failed to bind, best effort. */
 async function describeListener(port) {
+  if (!IS_WIN) {
+    // Linux: `ss -ltnp` prints "LISTEN ... users:(("nginx",pid=7268,...))".
+    return await new Promise(resolve => {
+      execFile('ss', ['-ltnp'], { timeout: 4000 }, (err, stdout) => {
+        if (err) return resolve('');
+        for (const line of String(stdout).split(/\r?\n/)) {
+          if (!line.includes('LISTEN') || !line.includes(`:${port} `)) continue;
+          const m = line.match(/users:\(\("([^"]+)"[^)]*pid=(\d+)/);
+          if (m) return resolve(`${m[1]} (pid ${m[2]})`);
+          // pid-only fallback from the process field
+          const pm = line.match(/pid=(\d+)/);
+          if (pm) return resolve(`pid ${pm[1]}`);
+        }
+        resolve('');
+      });
+    });
+  }
   const pid = await new Promise(resolve => {
     execFile('netstat', ['-ano', '-p', 'tcp'], { windowsHide: true }, (err, stdout) => {
       if (err) return resolve(null);
@@ -85,7 +102,10 @@ function killTree(pid, force = false) {
     if (IS_WIN) {
       execFile('taskkill', ['/PID', String(pid), '/T', ...(force ? ['/F'] : [])], { windowsHide: true }, () => resolve());
     } else {
-      try { process.kill(pid, force ? 'SIGKILL' : 'SIGTERM'); } catch { /* gone */ }
+      // Children are spawned detached (own process group), so a negative pid
+      // reaches nginx workers / php-cgi children too.
+      try { process.kill(-pid, force ? 'SIGKILL' : 'SIGTERM'); }
+      catch { try { process.kill(pid, force ? 'SIGKILL' : 'SIGTERM'); } catch { /* gone */ } }
       resolve();
     }
   });
@@ -155,14 +175,15 @@ function mysqlSpec() {
       const { prepareDatadir } = await import('./services/mysql_svc.mjs');
       return prepareDatadir();
     },
-    exe: () => resolveBinary(dir, IS_WIN ? ['mysqld.exe'] : ['mysqld']),
+    exe: () => resolveBinary(dir, IS_WIN ? ['mysqld.exe'] : ['mysqld', 'mariadbd']),
     args: () => {
       const ini = path.join(CONF, 'my.ini');
-      return ['--defaults-file=' + ini, '--console'];
+      // --console is a Windows-only MySQL switch; MariaDB on Linux rejects it.
+      return IS_WIN ? ['--defaults-file=' + ini, '--console'] : ['--defaults-file=' + ini];
     },
     cwd: dir,
     stop: async () => {
-      const admin = resolveBinary(dir, IS_WIN ? ['mysqladmin.exe'] : ['mysqladmin']);
+      const admin = resolveBinary(dir, IS_WIN ? ['mysqladmin.exe'] : ['mysqladmin', 'mariadb-admin']);
       const pass = cfg.secret('mysqlRoot');
       if (admin && pass) {
         const args = ['-uroot', `--port=${cfg.get('mysql.port', 3306)}`, '-p' + pass, 'shutdown'];
@@ -428,6 +449,9 @@ class ProcMan extends EventEmitter {
         cwd: spec.cwd || undefined,
         env: this.envFor(spec),
         windowsHide: true,
+        // On Linux a detached child leads its own process group — that is how
+        // `stop` can take nginx workers / php-cgi helpers down with the master.
+        detached: !IS_WIN,
         stdio: ['ignore', 'pipe', 'pipe'],
       });
     } catch (err) {

@@ -64,7 +64,7 @@ function writeCredentials(username, password, url) {
 
 function bannerFirstRun({ username, password, url, file }) {
   say(`${C.orange}${BANNER}${C.reset}`);
-  say(`  ${C.bold}${APP_NAME} v${VERSION}${C.reset} ${C.gray}${BUILD}${C.reset}  —  portable web stack for Windows`);
+  say(`  ${C.bold}${APP_NAME} v${VERSION}${C.reset} ${C.gray}${BUILD}${C.reset}  —  portable web stack · Windows / Linux`);
   say(`  ${C.gray}${line()}${C.reset}`);
   say(`  ${C.green}✔ 首次初始化完成 / First-time setup finished${C.reset}`);
   say('');
@@ -84,7 +84,7 @@ function bannerFirstRun({ username, password, url, file }) {
 
 function bannerNormal(url) {
   say(`${C.orange}${BANNER}${C.reset}`);
-  say(`  ${C.bold}${APP_NAME} v${VERSION}${C.reset} ${C.gray}${BUILD}${C.reset}  —  portable web stack for Windows`);
+  say(`  ${C.bold}${APP_NAME} v${VERSION}${C.reset} ${C.gray}${BUILD}${C.reset}  —  portable web stack · Windows / Linux`);
   say(`  ${C.gray}${line('·')}${C.reset}`);
   say(`  ${C.bold}面板地址 Panel : ${C.reset}${C.blue}${url}${C.reset}`);
   say(`  ${C.gray}正常启动不会再显示初始账号密码 / initial credentials are not printed again${C.reset}`);

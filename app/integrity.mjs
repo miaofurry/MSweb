@@ -68,6 +68,13 @@ export async function verify() {
   if (process.env.MSWEB_SKIP_INTEGRITY === '1') {
     return { ok: true, tampered: [], missing: [], checked: 0, created: false, skipped: true };
   }
+  // The Linux edition borrows its binaries from the distro (apt), so their
+  // hashes change whenever the package manager upgrades them. Hashing them
+  // would turn every `apt upgrade` into "components were tampered with".
+  // Windows ships its own copies, so the check stays meaningful there.
+  if (process.platform !== 'win32') {
+    return { ok: true, tampered: [], missing: [], checked: 0, created: false, skipped: true, reason: 'system-managed binaries' };
+  }
   let manifest = null;
   try { manifest = JSON.parse(fs.readFileSync(INTEGRITY_FILE, 'utf8')); } catch { manifest = null; }
 

@@ -40,7 +40,9 @@ const MIRROR = (process.env.MSWEB_MIRROR || 'https://dawn.jmjmc.icu').replace(/\
 const MIRROR_LAN = (process.env.MSWEB_MIRROR_LAN || 'http://192.168.1.59:13141').replace(/\/$/, '');
 const mirrorUrls = file => [`${MIRROR_LAN}/${file}`, `${MIRROR}/${file}`];
 
-export const CATALOG = [
+const IS_WIN = process.platform === 'win32';
+
+export const CATALOG_WINDOWS = [
   {
     id: 'nginx',
     label: 'Nginx',
@@ -133,6 +135,114 @@ export const CATALOG = [
   },
 ];
 
+/**
+ * Linux edition: `linux/install.sh` puts the distro's binaries into
+ * components/<id>/ as symlinks (or unpacks them from the .deb), so the panel
+ * keeps owning the config and the lifecycle while the download page turns into
+ * a status board. Uninstalling would mean deleting symlinks the installer made,
+ * which is not something a web panel should do behind the user's back.
+ */
+export const CATALOG_LINUX = [
+  {
+    id: 'nginx',
+    label: 'Nginx',
+    version: 'system',
+    file: '',
+    urls: [],
+    archive: 'system',
+    keep: null,
+    check: ['nginx'],
+    approxBytes: 0,
+    recommended: true,
+    systemManaged: true,
+    apt: 'nginx',
+    note: '系统包提供的 nginx（一键脚本已装好），站点配置由面板生成',
+    noteEn: 'distro nginx, provisioned by the installer; site configs come from the panel',
+  },
+  {
+    id: 'mysql',
+    label: 'MySQL / MariaDB',
+    version: 'system',
+    file: '',
+    urls: [],
+    archive: 'system',
+    keep: null,
+    check: ['mysqld'],
+    approxBytes: 0,
+    recommended: true,
+    systemManaged: true,
+    apt: 'mariadb-server-core',
+    note: '系统包提供的 mysqld / mariadbd，数据目录独立在 data/mysql',
+    noteEn: 'distro mysqld/mariadbd with an isolated data directory',
+  },
+  {
+    id: 'redis',
+    label: 'Redis',
+    version: 'system',
+    file: '',
+    urls: [],
+    archive: 'system',
+    keep: null,
+    check: ['redis-server'],
+    approxBytes: 0,
+    recommended: true,
+    systemManaged: true,
+    apt: 'redis-server',
+    note: '系统包提供的 redis-server',
+    noteEn: 'distro redis-server',
+  },
+  {
+    id: 'php',
+    label: 'PHP',
+    version: 'system',
+    file: '',
+    urls: [],
+    archive: 'system',
+    keep: null,
+    check: ['php-cgi'],
+    approxBytes: 0,
+    recommended: true,
+    systemManaged: true,
+    apt: 'php-cgi',
+    note: '系统包提供的 php-cgi（已带 mysqli / pdo_mysql / gd / mbstring 扩展）',
+    noteEn: 'distro php-cgi with mysqli / pdo_mysql / gd / mbstring',
+  },
+  {
+    id: 'frp',
+    label: 'frpc',
+    version: 'system',
+    file: '',
+    urls: [],
+    archive: 'system',
+    keep: null,
+    check: ['frpc'],
+    approxBytes: 0,
+    recommended: false,
+    systemManaged: true,
+    apt: 'frp',
+    note: '一键脚本从镜像下载的 frpc',
+    noteEn: 'frpc fetched from the mirror by the installer',
+  },
+  {
+    id: 'cloudflared',
+    label: 'cloudflared',
+    version: 'system',
+    file: '',
+    urls: [],
+    archive: 'system',
+    keep: null,
+    check: ['cloudflared'],
+    approxBytes: 0,
+    recommended: false,
+    systemManaged: true,
+    apt: 'cloudflared',
+    note: '系统里的 cloudflared（隧道客户端）',
+    noteEn: 'system cloudflared (tunnel client)',
+  },
+];
+
+export const CATALOG = IS_WIN ? CATALOG_WINDOWS : CATALOG_LINUX;
+
 export const byId = id => CATALOG.find(c => c.id === id) || null;
 const dirOf = entry => COMPONENT_PATHS[entry.id] || path.join(COMPONENTS, entry.id);
 
@@ -176,9 +286,9 @@ export function describe(entry) {
     label: entry.label,
     version: entry.version,
     installed: isInstalled,
-    installedVersion: meta?.version || null,
+    installedVersion: meta?.version || (entry.systemManaged ? 'system' : null),
     installedAt: meta?.installedAt || null,
-    source: meta?.source || null,
+    source: meta?.source || (entry.systemManaged ? '系统软件包' : null),
     dir,
     expected: entry.check,
     size: entry.approxBytes,
@@ -186,6 +296,7 @@ export function describe(entry) {
     sizeOnDisk: bytes,
     huge: Boolean(entry.huge),
     recommended: Boolean(entry.recommended),
+    systemManaged: Boolean(entry.systemManaged),
     note: entry.note,
     noteEn: entry.noteEn,
     urls: entry.urls,
@@ -487,6 +598,19 @@ async function installOne(entry, job, signal) {
 export function install(id, { force = false } = {}) {
   const entry = byId(id);
   if (!entry) throw Object.assign(new Error('unknown component'), { code: 'component.unknown', status: 404 });
+  // Linux: binaries belong to the distro. Point at the installer instead of
+  // pretending to download a Windows zip.
+  if (entry.systemManaged) {
+    return {
+      skipped: true,
+      systemManaged: true,
+      component: id,
+      installed: installed(entry),
+      message: 'Linux 版组件由一键脚本从系统包安装，请在服务器上运行：sudo msweb.sh deps',
+      messageEn: 'Linux components come from distro packages — run: sudo msweb.sh deps',
+      component_info: describe(entry),
+    };
+  }
   if (installed(entry) && !force) {
     return { skipped: true, alreadyInstalled: true, component: id, version: entry.version };
   }
@@ -551,6 +675,15 @@ export function cancel(id) {
 export function uninstall(id) {
   const entry = byId(id);
   if (!entry) throw Object.assign(new Error('unknown component'), { code: 'component.unknown', status: 404 });
+  if (entry.systemManaged) {
+    return {
+      removed: false,
+      systemManaged: true,
+      component: id,
+      message: 'Linux 版组件由系统包管理，面板不会删除它们（需要时用 apt 卸载）',
+      messageEn: 'Linux components are distro packages — remove them with apt if needed',
+    };
+  }
   if (activeJobs().some(j => j.component === id)) {
     throw Object.assign(new Error('该组件正在安装，请先取消'), { code: 'component.busy', status: 409 });
   }

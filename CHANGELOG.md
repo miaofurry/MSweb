@@ -3,6 +3,27 @@
 所有重要变更都记在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [1.0.8] — 2026-12-04
+
+新增 **Linux 版**，一条命令就能把面板和整套组件装到服务器上；四个版本仍是同一个仓库、同一个版本号。
+
+### 新增
+- **Linux 版（x86_64，Debian 12 / Ubuntu 22.04+）**：`linux/install.sh` 负责装 Node 运行时、
+  解开面板、按系统包方式装 nginx / MySQL / Redis / PHP、探测空闲端口、写配置，
+  最后注册成 systemd 服务（开机自启）。重复执行等于升级，`data/` 不会被覆盖
+- **一键部署**：`curl -fsSL https://raw.githubusercontent.com/miaofurry/msweb-linux/main/install.sh | sudo bash`，
+  国内可用镜像 `https://dawn.jmjmc.icu/install.sh`
+- **`msweb` 命令**：`start` / `stop` / `restart` / `status` / `logs` / `follow` / `deps` / `service`
+- 面板的组件目录在 Linux 下改为「系统包托管」（`systemManaged`）：安装/卸载按钮只给提示，
+  真正安装走 `sudo msweb deps`，避免面板和 apt 抢同一份 nginx / MariaDB
+
+### 改进
+- 启动横幅不再写死 Windows
+- 生成的 `my.ini` / `php.ini` 统一收紧到 0644 —— MySQL 8 会直接忽略「所有人可写」的配置文件，
+  部分 NAS 的 umask 正好会踩这个坑
+- 进程托管补上 Linux 分支：`ss -ltnp` 查监听、负 pid 杀进程组、`mariadbd` / `mariadb-admin` 兼容、
+  MariaDB 用 `mariadb-install-db` 初始化数据目录
+
 ## [1.0.7] — 2026-12-04
 
 给三个版本统一加上「插件」能力，并把网页面板整体换成液态玻璃（liquid glass）风格。

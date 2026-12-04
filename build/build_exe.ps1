@@ -97,7 +97,7 @@ if ($ps2exe -and (Test-Path $tray)) {
         Description  = 'Portable Windows web stack manager (components on demand)'
         Product      = 'MSweb'
         Company      = 'MSweb'
-        Version      = '1.0.7.0'
+        Version      = '1.0.8.0'
         Copyright    = 'MIT licensed'
         RequireAdmin = $false
     }
