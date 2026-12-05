@@ -25,9 +25,16 @@
 - `install.sh` 新增 `--only=php` 这类按组件重装，`msweb deps php` 同样可用
 - 局域网镜像先探测再使用，不在同一网段时不再每个文件白等 6 秒超时
 
+### 调整
+- **Linux 版迁移到独立仓库** [miaofurry/msweb-linux](https://github.com/miaofurry/msweb-linux)：
+  安装脚本、安装包（v1.0 / v1.0.1）、版本记录整体搬过去，主仓库只保留 Lite / 标准 / 桌面三版。
+  主仓 Releases 里的 Linux 资产已移除，下载走 Linux 仓的 Releases；`install.sh` 的包下载地址
+  也已指向 Linux 仓。国内镜像 `https://dawn.jmjmc.icu` 不受影响。
+
 ## [1.0] — 2026-12-04
 
-新增 **Linux 版**，一条命令就能把面板和整套组件装到服务器上；四个版本仍是同一个仓库、同一个版本号。
+新增 **Linux 版**，一条命令就能把面板和整套组件装到服务器上；四个版本同版本号（自 1.0.1 起
+Linux 版迁至独立仓库 [miaofurry/msweb-linux](https://github.com/miaofurry/msweb-linux)，主仓库保留三版）。
 
 ### 新增
 - **Linux 版（x86_64，Debian 12 / Ubuntu 22.04+）**：`linux/install.sh` 负责装 Node 运行时、

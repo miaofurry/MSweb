@@ -132,8 +132,10 @@ A：确认「启用」开关是开的，cron 是 5 字段（分 时 日 月 周�
 ## 其它
 
 **Q：支持 Linux / macOS 吗？**
-A：后端是跨平台的（开发与 CI 都在 Linux 上跑），但没有 Windows 组件包，
-也没有托盘。可以 `node app/main.mjs --console` 跑起来管理本机的 Nginx/MySQL。
+A：有专门的 **Linux 版**（Debian 12 / Ubuntu 22.04+，x86_64），托管在独立仓库
+[miaofurry/msweb-linux](https://github.com/miaofurry/msweb-linux)，一条命令装成 systemd 服务：
+`curl -fsSL https://raw.githubusercontent.com/miaofurry/msweb-linux/main/install.sh | sudo bash`。
+macOS 无官方支持；后端本身是跨平台的，可以 `node app/main.mjs --console` 跑起来管理本机的 Nginx/MySQL。
 
 **Q：数据存在哪？会上传吗？**
 A：全部在 `data\` 目录，不发往任何服务器。唯一的外网请求是：AI API（你配置的）、

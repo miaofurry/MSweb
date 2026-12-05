@@ -137,11 +137,12 @@ export const CATALOG_WINDOWS = [
 ];
 
 /**
- * Linux edition: `linux/install.sh` puts the distro's binaries into
- * components/<id>/ as symlinks (or unpacks them from the .deb), so the panel
- * keeps owning the config and the lifecycle while the download page turns into
- * a status board. Uninstalling would mean deleting symlinks the installer made,
- * which is not something a web panel should do behind the user's back.
+ * Linux edition (hosted in the miaofurry/msweb-linux repo): its install.sh puts
+ * the distro's binaries into components/<id>/ as symlinks (or unpacks them from
+ * the .deb), so the panel keeps owning the config and the lifecycle while the
+ * download page turns into a status board. Uninstalling would mean deleting
+ * symlinks the installer made, which is not something a web panel should do
+ * behind the user's back.
  */
 export const CATALOG_LINUX = [
   {
