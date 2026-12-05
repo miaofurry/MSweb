@@ -1,6 +1,6 @@
 {
   "name": "msweb",
-  "version": "1.0.8",
+  "version": "1.0.1",
   "description": "MSweb — portable web panel, shipped as Lite / Standard / Desktop / Linux builds (Nginx · MySQL · Redis · PHP · frp · cloudflared)",
   "type": "module",
   "license": "MIT",

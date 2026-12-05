@@ -179,7 +179,7 @@ export async function render(root, ctx) {
         try {
           const r = await api.post(`/api/components/${btn.dataset.install}/install`, { force: btn.dataset.force === '1' });
           if (r.skipped && r.alreadyRunning) toast(t('comp.busy'), 'warn');
-          else if (r.systemManaged) toast(r.message || 'Linux 版组件由系统包提供', 'warn');
+          else if (r.skipped && r.systemManaged) toast(r.message || '系统包组件不能用面板下载', 'warn');
           await load();
         } catch (err) { toast(errorText(err), 'err'); btn.disabled = false; }
       }));

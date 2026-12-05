@@ -93,10 +93,22 @@ curl -fsSL https://dawn.jmjmc.icu/install.sh | sudo bash
 
 脚本会装 Node 运行时、解开面板、按系统包方式装 nginx / MySQL / Redis / PHP、探测空闲端口
 （面板 11451，80→8081、3306→3307、6379→6380、9000→9001），最后注册 `msweb.service` 开机自启。
-装完 `http://<服务器IP>:11451`，首次密码在 `/opt/msweb/data/logs/initial-credentials.log`。
+
+装完屏幕上会直接打出初始账号和密码（同时写进 `/opt/msweb/data/logs/initial-credentials.log`），
+第一次登录时按提示改掉用户名和密码即可。
+
+几点实现说明：
+
+- 没有权限监听 80 / 443 时，nginx 会自动落在 8081 / 8443，面板里显示的就是实际端口。
+- Ubuntu 24.04 / 26.04 上如果 MySQL 官方精简包跑不起来（缺 libaio），会自动换成发行版 MariaDB，
+  并注入 AppArmor 白名单，不用手工改配置。
+- 脚本会建一个 `/usr/local/sbin/msweb-deps` 白名单包装和对应的 sudoers 条目，
+  这样面板里点「安装 / 重装组件」是真的能装，而不是让你回终端敲命令。
+- PHP 版本按系统源里实际有的最高版本走（26.04 上是 `php8.5-cgi`），扩展缺失不会拖垮整条安装。
 
 日常用 `sudo msweb status|restart|logs|deps`，日志在 `/opt/msweb/data/logs/`。
-参数：`--port`、`--prefix`、`--no-deps`、`--deps-only`。脚本仓库：[miaofurry/msweb-linux](https://github.com/miaofurry/msweb-linux)。
+参数：`--port`、`--prefix`、`--no-deps`、`--deps-only`、`--service`/`--no-service`。
+脚本仓库：[miaofurry/msweb-linux](https://github.com/miaofurry/msweb-linux)。
 
 ## 目录结构
 

@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import { spawn } from 'node:child_process';
 import { COMPONENTS, COMPONENT_PATHS, TMP } from './paths.mjs';
 import { readZip } from './zip.mjs';
 import { logbus } from './logbus.mjs';
@@ -594,22 +595,91 @@ async function installOne(entry, job, signal) {
   return { files: written, source: usedUrl, dir: target };
 }
 
+/**
+ * Linux: components belong to the distro, so "install" shells out to the
+ * `msweb-deps` wrapper (root-owned, whitelisted, NOPASSWD via sudoers) and
+ * streams its output into a normal job — the UI can't tell the difference.
+ */
+function installSystemManaged(entry) {
+  const job = newJob(entry);
+  job.status = 'downloading';
+  job.phase = '准备软件包';
+  const prefix = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+  const wrapper = '/usr/local/sbin/msweb-deps';
+
+  const child = spawn('sudo', ['-n', wrapper, entry.id], {
+    cwd: prefix,
+    env: { ...process.env, DEBIAN_FRONTEND: 'noninteractive' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+
+  let tail = [];
+  const onData = buf => {
+    const text = buf.toString('utf8');
+    for (const raw of text.split(/\r?\n/)) {
+      const line = raw.replace(/\x1b\[[0-9;]*m/g, '').trim();
+      if (!line) continue;
+      tail.push(line);
+      if (tail.length > 40) tail.shift();
+      job.phase = line.slice(0, 120);
+      job.percent = Math.min(95, (job.percent || 0) + 1);
+    }
+  };
+  child.stdout.on('data', onData);
+  child.stderr.on('data', onData);
+
+  child.on('error', err => {
+    job.status = 'error';
+    job.phase = '安装失败';
+    job.message = `无法执行 ${wrapper}：${err.message}`;
+    job.finishedAt = Date.now();
+  });
+
+  child.on('close', code => {
+    if (job.finishedAt) return;
+    const stillMissing = !installed(entry);
+    if (code === 0 && !stillMissing) {
+      job.status = 'done';
+      job.percent = 100;
+      job.phase = '安装完成';
+      logbus.info('components', `${entry.id} installed from distro packages`);
+      import('./bootstrap_conf.mjs').then(m => m.regenerate(entry.id)).catch(() => {});
+    } else {
+      job.status = 'error';
+      job.phase = '安装失败';
+      job.message = code === 0
+        ? '脚本跑完了但组件仍然不可用，检查系统包是否安装成功'
+        : `安装脚本退出码 ${code}：${tail.slice(-3).join(' / ')}`;
+      logbus.warn('components', `${entry.id} distro install failed — ${job.message}`);
+    }
+    job.finishedAt = Date.now();
+  });
+
+  return { job: publicJob(job), component: describe(entry), systemManaged: true };
+}
+
 /** Queue an install (returns the job immediately; poll jobOf for progress). */
 export function install(id, { force = false } = {}) {
   const entry = byId(id);
   if (!entry) throw Object.assign(new Error('unknown component'), { code: 'component.unknown', status: 404 });
-  // Linux: binaries belong to the distro. Point at the installer instead of
-  // pretending to download a Windows zip.
   if (entry.systemManaged) {
-    return {
-      skipped: true,
-      systemManaged: true,
-      component: id,
-      installed: installed(entry),
-      message: 'Linux 版组件由一键脚本从系统包安装，请在服务器上运行：sudo msweb.sh deps',
-      messageEn: 'Linux components come from distro packages — run: sudo msweb.sh deps',
-      component_info: describe(entry),
-    };
+    if (process.platform !== 'linux') {
+      return {
+        skipped: true,
+        systemManaged: true,
+        component: id,
+        message: '这个平台上的组件由系统包管理，不能用面板下载',
+        messageEn: 'Components are distro-managed on this platform',
+        component_info: describe(entry),
+      };
+    }
+    if (activeJobs().some(j => j.component === id)) {
+      return { skipped: true, alreadyRunning: true, component: id };
+    }
+    if (installed(entry) && !force) {
+      return { skipped: true, alreadyInstalled: true, component: id, version: entry.version };
+    }
+    return installSystemManaged(entry);
   }
   if (installed(entry) && !force) {
     return { skipped: true, alreadyInstalled: true, component: id, version: entry.version };

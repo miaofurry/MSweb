@@ -13,6 +13,11 @@ import { verifyPassword, hashPassword, passwordIssues, randomPassword } from '..
 import { GET, POST, DELETE, ApiError, bad } from '../httpd.mjs';
 import { audit } from '../audit.mjs';
 import { logbus } from '../logbus.mjs';
+import { promptOf } from '../messages.mjs';
+
+/** 密码不合规时抛一条人话错误，而不是把 auth.pw_len 这种键名丢给用户。 */
+const weakError = (issues, ctx) =>
+  new ApiError(400, 'auth.weak', { issues: issues.map(k => promptOf(k, ctx.lang)).join('；') });
 
 const attempts = new Map(); // key -> { count, until }
 const LOCK_AFTER = 5;
@@ -136,7 +141,7 @@ POST('/api/auth/change-credentials', async ctx => {
 
   const password = String(body.password || '');
   const issues = passwordIssues(password, username);
-  if (issues.length) throw new ApiError(400, 'auth.weak', { issues: issues.join(', ') });
+  if (issues.length) throw weakError(issues, ctx);
 
   user.username = username;
   user.password = hashPassword(password);
@@ -160,7 +165,7 @@ POST('/api/auth/password', async ctx => {
   if (!verifyPassword(String(body.currentPassword || ''), user.password)) throw bad('auth.old_password');
   const password = String(body.password || '');
   const issues = passwordIssues(password, user.username);
-  if (issues.length) throw new ApiError(400, 'auth.weak', { issues: issues.join(', ') });
+  if (issues.length) throw weakError(issues, ctx);
   user.password = hashPassword(password);
   cfg.save();
   audit('auth.password_changed', {}, ctx.session);
@@ -178,7 +183,7 @@ POST('/api/auth/users', async ctx => {
   if (cfg.users().some(u => u.username.toLowerCase() === username.toLowerCase())) throw bad('auth.username_taken');
   const password = String(body.password || '');
   const issues = passwordIssues(password, username);
-  if (issues.length) throw new ApiError(400, 'auth.weak', { issues: issues.join(', ') });
+  if (issues.length) throw weakError(issues, ctx);
   const role = body.role === 'admin' ? 'admin' : 'viewer';
   const user = cfg.createUser({ username, password, role, mustChange: Boolean(body.mustChange) });
   cfg.save();
@@ -192,7 +197,7 @@ POST('/api/auth/users/:id/password', async ctx => {
   const body = await ctx.json_body();
   const password = String(body.password || '');
   const issues = passwordIssues(password, user.username);
-  if (issues.length) throw new ApiError(400, 'auth.weak', { issues: issues.join(', ') });
+  if (issues.length) throw weakError(issues, ctx);
   user.password = hashPassword(password);
   user.mustChange = Boolean(body.mustChange);
   cfg.save();

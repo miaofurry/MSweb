@@ -3,7 +3,29 @@
 所有重要变更都记在这里。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [1.0.8] — 2026-12-04
+## [1.0.1] — 2026-12-05
+
+修 Linux 版装完之后的几个实际使用问题。版本号从这版起走 `1.0` → `1.0.1` → `1.0.2`，
+旧版本一直保留，不再删除。
+
+### 修复
+- **Linux 版 PHP 装不上**：脚本把包名写死成 `php8.2-cgi` / `php8.3-cgi`，Ubuntu 26.04
+  只有 `php8.5-cgi`，找不到就直接失败。现在先问 apt 有哪些 `phpX.Y-cgi`，取最高版本；
+  扩展包改成逐个安装，某个扩展缺了也不拖垮整个 PHP；装完打印 `php-cgi -v` 自证
+- **面板里点「安装」只弹一句「请用 .sh 重装」**：现在面板真的会装。安装器写一个
+  白名单包装 `/usr/local/sbin/msweb-deps` + `/etc/sudoers.d/msweb-deps`（NOPASSWD，
+  只接受 nginx/mysql/redis/php/frp/cloudflared 六个名字），面板以普通用户调它，
+  进度照样进任务条
+- **一键安装不显示账号密码**：首次安装结束时直接把 `initial-credentials.log` 的内容
+  打在屏幕上，不用再去翻文件
+- **公网访问提示写死了作者自己的域名**：改成通用说法（用 Cloudflare 隧道 / FRP
+  把域名指向 `http://127.0.0.1:<端口>`）
+
+### 改进
+- `install.sh` 新增 `--only=php` 这类按组件重装，`msweb deps php` 同样可用
+- 局域网镜像先探测再使用，不在同一网段时不再每个文件白等 6 秒超时
+
+## [1.0] — 2026-12-04
 
 新增 **Linux 版**，一条命令就能把面板和整套组件装到服务器上；四个版本仍是同一个仓库、同一个版本号。
 

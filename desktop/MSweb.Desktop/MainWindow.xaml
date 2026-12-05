@@ -35,7 +35,7 @@
                         </Canvas>
                         <TextBlock Text="MSweb" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock x:Name="VersionLabel" Text="v1.0.8 · 桌面版" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,6,0,0" />
+                    <TextBlock x:Name="VersionLabel" Text="v1.0.1 · 桌面版" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,6,0,0" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" x:Name="NavPanel">
